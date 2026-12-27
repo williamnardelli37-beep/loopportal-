@@ -3,6 +3,9 @@
   "use strict";
   var SERVIDOR = "https://loopweb-chat.williamnardelli37.workers.dev";
   var GUARDA = "loopweb-chat";
+  // Identificadores públicos do Google e do Firebase (não são senhas)
+  var GOOGLE_ID = "720219172228-gmn4498m7lv71lvvnp3s7ps9vv4k377n.apps.googleusercontent.com";
+  var FIREBASE_CHAVE = "AIzaSyC4Omy3t7BvhFgv6zO3zz6lDOMmEoACuik";
 
   var NECESSIDADES = [
     { rotulo: "Mostrar minha empresa", plano: "Portfólio", preco: "R$ 49,90" },
@@ -54,7 +57,7 @@
   }
 
   /* ---------- login com Google ---------- */
-  var conta = null, googleId = "", googlePagina = document.querySelector("#entrar [data-google]"), scriptGoogle = null, caixaGoogle = el("div", { className: "lwc-google", hidden: true });
+  var conta = null, googlePronto = false, googlePagina = document.querySelector("#entrar [data-google]"), scriptGoogle = null, caixaGoogle = el("div", { className: "lwc-google", hidden: true });
   function carregarGoogle() {
     return scriptGoogle = scriptGoogle || new Promise(function (ok, falha) {
       var s = el("script", { src: "https://accounts.google.com/gsi/client", async: true });
@@ -63,9 +66,9 @@
     });
   }
   function prepararGoogle() {
-    if (!googleId || conta) return;
-    Promise.all([pedir("/api/google/inicio", {}), carregarGoogle()]).then(function (r) {
-      google.accounts.id.initialize({ client_id: googleId, nonce: r[0].nonce, callback: entrou, ux_mode: "popup" });
+    if (conta) return;
+    carregarGoogle().then(function () {
+      if (!googlePronto) { google.accounts.id.initialize({ client_id: GOOGLE_ID, callback: entrou, ux_mode: "popup" }); googlePronto = true; }
       caixaGoogle.replaceChildren(); caixaGoogle.hidden = false;
       if (caixaGoogle.parentNode) caixaGoogle.parentNode.hidden = false;
       var estilo = { theme: "outline", size: "large", text: "signin_with", shape: "pill", width: 300, locale: "pt-BR" };
@@ -73,16 +76,39 @@
       if (googlePagina) { googlePagina.replaceChildren(); google.accounts.id.renderButton(googlePagina, estilo); avisoLogin(""); }
     }).catch(function () { caixaGoogle.hidden = true; avisoLogin("O login do Google não carregou. Verifique a internet ou um bloqueador de anúncios e recarregue a página."); });
   }
+  // Firebase Authentication: troca a confirmação do Google por um login do projeto Loop Web
+  function firebase(endereco, corpo, tipo) {
+    return fetch("https://" + endereco + "?key=" + FIREBASE_CHAVE, { method: "POST", headers: { "Content-Type": tipo }, body: corpo }).then(function (r) {
+      if (!r.ok) { var e = new Error("O Firebase não confirmou o login. Tente de novo."); e.status = r.status; throw e; }
+      return r.json();
+    });
+  }
   function entrou(r) {
-    pedir("/api/google", { credencial: r.credential }).then(function (d) {
-      guardarConta({ passe: d.passe, nome: d.nome, email: d.email }); caixaGoogle.hidden = true;
-      if (d.id) abrirSessao(d); else if (escolha) telaDados(); else telaEscolha();
+    avisoLogin("Entrando…");
+    firebase("identitytoolkit.googleapis.com/v1/accounts:signInWithIdp", JSON.stringify({
+      postBody: "id_token=" + encodeURIComponent(r.credential) + "&providerId=google.com", requestUri: location.origin, returnSecureToken: true, returnIdpCredential: false
+    }), "application/json").then(function (u) {
+      guardarConta({ nome: u.displayName || u.email.split("@")[0], email: u.email, renovar: u.refreshToken });
+      return ligarConta(u.idToken);
+    }).then(function (d) {
+      caixaGoogle.hidden = true; avisoLogin("");
+      if (d && d.id) abrirSessao(d); else if (!sessao) { if (escolha) telaDados(); else telaEscolha(); }
       if (location.hash === "#entrar") mostrarPagina();
     }).catch(function (e) {
-      prepararGoogle();
-      avisoLogin(e.status ? e.message : "Sem conexão com o servidor. Tente de novo.");
-      var a = corpoChat.querySelector(".lwc-erro"); if (a) a.textContent = e.status ? e.message : "Sem conexão com o chat. Tente de novo.";
+      var texto = e.status ? e.message : "Sem conexão. Verifique a internet e tente de novo.";
+      avisoLogin(texto);
+      var a = corpoChat.querySelector(".lwc-erro"); if (a) a.textContent = texto;
     });
+  }
+  // Apresenta o login ao servidor do chat. Se ele estiver fora do ar, a pessoa continua conectada e tentamos depois.
+  function ligarConta(comprovante) {
+    return pedir("/api/google", { credencial: comprovante }).then(function (d) {
+      guardarConta({ passe: d.passe, nome: d.nome, email: d.email }); return d;
+    }, function (e) { if (e.status === 401) { guardarConta(null); throw e; } return null; });
+  }
+  function retomarConta() {
+    return firebase("securetoken.googleapis.com/v1/token", "grant_type=refresh_token&refresh_token=" + encodeURIComponent(conta.renovar), "application/x-www-form-urlencoded")
+      .then(function (t) { return ligarConta(t.id_token); }, function (e) { if (e.status === 400) { guardarConta(null); throw e; } return null; });
   }
   function abrirSessao(d) {
     guardar({ id: d.id, chave: d.chave });
@@ -120,13 +146,17 @@
     atualizarEntrar();
     if (conta) return carregarConta();
     avisoLogin("Carregando o login do Google…");
-    pedir("/api/estado").then(function (d) {
-      if (!d.google) { avisoLogin("O login está sendo ativado. Enquanto isso, fale com a gente pelo chat."); return; }
-      googleId = d.google; prepararGoogle();
-    }).catch(function () { avisoLogin("Sem conexão com o servidor. Verifique a internet e recarregue a página."); });
+    prepararGoogle();
   }
   function carregarConta() {
     var lista = parte("lista");
+    if (!conta.passe) {
+      retomarConta().then(function (d) {
+        if (d) return mostrarPagina();
+        lista.replaceChildren(el("p", { className: "conta-vazia", texto: "Você entrou. Não conseguimos carregar seus pedidos agora. Para falar com a gente, use o chat." }));
+      }, mostrarPagina);
+      return;
+    }
     pedir("/api/conta", null, conta.passe).then(function (d) {
       lista.replaceChildren();
       if (!d.conversas.length) lista.appendChild(el("p", { className: "conta-vazia", texto: "Você ainda não tem pedidos. Conte o que precisa e receba uma prévia grátis do seu site." }));
@@ -153,7 +183,7 @@
     parte("sair").addEventListener("click", function () {
       var passe = conta.passe;
       if (sessao) pedir("/api/sair", {}).catch(function () {});
-      pedir("/api/conta/sair", {}, passe).catch(function () {});
+      if (passe) pedir("/api/conta/sair", {}, passe).catch(function () {});
       if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
       guardarConta(null); if (!caixa.hidden) alternar(false); encerrada(); mostrarPagina();
     });
@@ -192,7 +222,7 @@
       el("p", { texto: escolha.plano ? escolha.preco + " por mês, mais R$ 100 por ano de manutenção. A prévia é grátis." : "Conte um pouco do seu negócio. A prévia é grátis." }),
       conta ? el("p", { className: "lwc-conta", texto: "Entrou como " + conta.email }) : el("div", { className: "lwc-ja", hidden: caixaGoogle.hidden }, caixaGoogle, el("p", { texto: "ou preencha seus dados" })),
       campo("Seu nome", { name: "nome", autocomplete: "name", maxLength: 80, required: true, value: conta ? conta.nome : "" }),
-      campo(conta ? "Telefone com DDD (opcional)" : "Telefone com DDD", { name: "whatsapp", type: "tel", inputMode: "tel", autocomplete: "tel", maxLength: 20, placeholder: "(54) 99999-9999", required: !conta }),
+      campo(conta && conta.passe ? "Telefone com DDD (opcional)" : "Telefone com DDD", { name: "whatsapp", type: "tel", inputMode: "tel", autocomplete: "tel", maxLength: 20, placeholder: "(54) 99999-9999", required: !(conta && conta.passe) }),
       conta ? null : campo("E-mail para receber a resposta (opcional)", { name: "email", type: "email", autocomplete: "email", maxLength: 200, placeholder: "voce@exemplo.com" }),
       campo("O que sua empresa faz?", { name: "negocio", maxLength: 160, placeholder: "Ex.: barbearia no centro" }),
       campo("Quer contar mais? (opcional)", { name: "mensagem", linhas: true, rows: 2, maxLength: 2000 }),
@@ -203,11 +233,11 @@
       ev.preventDefault();
       var f = form.elements;
       var falta = !f.nome.value.trim() ? [f.nome, "Escreva seu nome."]
-        : (!conta || f.whatsapp.value.trim()) && f.whatsapp.value.replace(/\D/g, "").length < 10 ? [f.whatsapp, "Confira o telefone com DDD."]
+        : (!(conta && conta.passe) || f.whatsapp.value.trim()) && f.whatsapp.value.replace(/\D/g, "").length < 10 ? [f.whatsapp, "Confira o telefone com DDD."]
         : !conta && f.email.value.trim() && !f.email.validity.valid ? [f.email, "Confira o e-mail."]
         : !f.aceite.checked ? [f.aceite, "Marque a caixinha para a gente poder responder."] : null;
       if (falta) { aviso.textContent = falta[1]; falta[0].focus(); return; }
-      var dados = { nome: f.nome.value, whatsapp: f.whatsapp.value, email: conta ? "" : f.email.value.trim(), negocio: f.negocio.value, mensagem: f.mensagem.value, plano: escolha.plano, origem: origem, passe: conta ? conta.passe : "", visita: window.loopVisita || "", aceite: true, site: f.site.value };
+      var dados = { nome: f.nome.value, whatsapp: f.whatsapp.value, email: conta ? conta.email : f.email.value.trim(), negocio: f.negocio.value, mensagem: f.mensagem.value, plano: escolha.plano, origem: origem, passe: conta && conta.passe || "", visita: window.loopVisita || "", aceite: true, site: f.site.value };
       enviar.disabled = true; aviso.textContent = "";
       pedir("/api/conversas", dados).then(function (d) {
         abrirSessao(d);
@@ -338,7 +368,8 @@
     if (sessao) { marcarLida(); lista.scrollTop = lista.scrollHeight; caixa.querySelector("textarea").focus(); }
     else {
       if (!corpoChat.firstChild) telaEscolha(); else corpoChat.querySelector("button, input").focus();
-      pedir("/api/estado").then(function (d) { mostrarPresenca(d.online); if (d.google && googleId !== d.google) { googleId = d.google; prepararGoogle(); } }).catch(function () {});
+      prepararGoogle();
+      pedir("/api/estado").then(function (d) { mostrarPresenca(d.online); }).catch(function () {});
     }
   }
   abrir.addEventListener("click", function () { if (caixa.hidden) origem = "botão flutuante"; alternar(caixa.hidden); });
