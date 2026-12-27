@@ -5,9 +5,9 @@
   var GUARDA = "loopweb-chat";
 
   var NECESSIDADES = [
-    { rotulo: "Mostrar minha empresa", plano: "Portfólio", preco: "R$ 50" },
-    { rotulo: "Vender pela internet", plano: "Vendas", preco: "R$ 120" },
-    { rotulo: "Organizar loja com equipe", plano: "Empresarial", preco: "R$ 300" },
+    { rotulo: "Mostrar minha empresa", plano: "Portfólio", preco: "R$ 49,90" },
+    { rotulo: "Vender pela internet", plano: "Vendas", preco: "R$ 119,90" },
+    { rotulo: "Organizar loja com equipe", plano: "Empresarial", preco: "R$ 299,90" },
     { rotulo: "Ainda não sei", plano: "", preco: "" }
   ];
 
@@ -22,7 +22,7 @@
 
   function ler() { try { return JSON.parse(localStorage.getItem(GUARDA)) || null; } catch (e) { return null; } }
   function guardar(v) {
-    sessao = v;
+    sessao = v; atualizarEntrar();
     try { if (v) localStorage.setItem(GUARDA, JSON.stringify(v)); else localStorage.removeItem(GUARDA); } catch (e) { /* vale só nesta visita */ }
   }
   function el(tag, props) {
@@ -65,7 +65,7 @@
       caixaGoogle.replaceChildren(); caixaGoogle.hidden = false;
       if (caixaGoogle.parentNode) caixaGoogle.parentNode.hidden = false;
       google.accounts.id.renderButton(caixaGoogle, { theme: "outline", size: "large", text: "signin_with", shape: "pill", width: 300, locale: "pt-BR" });
-    }).catch(function () { caixaGoogle.hidden = true; });
+    }).catch(function () { caixaGoogle.hidden = true; if (corpoChat.querySelector(".lwc-entrar")) corpoChat.querySelector(".lwc-erro").textContent = "O login do Google não carregou. Verifique a internet ou um bloqueador de anúncios."; });
   }
   function entrou(r) {
     pedir("/api/google", { credencial: r.credential }).then(function (d) {
@@ -96,6 +96,20 @@
     estado.classList.toggle("on", !!online);
   }
   function atualizarContador() { contador.hidden = !naoLidas; contador.textContent = naoLidas; }
+
+  /* ---------- entrar na conta ---------- */
+  function telaEntrar() {
+    corpoChat.replaceChildren();
+    var nova = el("button", { type: "button", className: "lwc-pessoa", texto: "Ainda não conversei com vocês, quero começar" });
+    nova.addEventListener("click", telaEscolha);
+    corpoChat.appendChild(el("div", { className: "lwc-passo lwc-entrar" },
+      el("h2", { texto: "Entre na sua conta" }),
+      el("p", { texto: "Use sua conta Google para ver suas conversas e pedidos em qualquer aparelho." }),
+      el("div", {}, caixaGoogle), el("p", { className: "lwc-erro", role: "alert" }), nova));
+  }
+  function atualizarEntrar() {
+    document.querySelectorAll('.navr [data-chat="entrar"]').forEach(function (b) { b.textContent = sessao ? "Minha conversa" : "Entrar"; });
+  }
 
   /* ---------- 1. o que a pessoa precisa ---------- */
   function telaEscolha() {
@@ -130,6 +144,7 @@
       conta ? el("p", { className: "lwc-conta", texto: "Entrou como " + conta.email }) : el("div", { className: "lwc-ja", hidden: caixaGoogle.hidden }, caixaGoogle, el("p", { texto: "ou preencha seus dados" })),
       campo("Seu nome", { name: "nome", autocomplete: "name", maxLength: 80, required: true, value: conta ? conta.nome : "" }),
       campo(conta ? "Telefone com DDD (opcional)" : "Telefone com DDD", { name: "whatsapp", type: "tel", inputMode: "tel", autocomplete: "tel", maxLength: 20, placeholder: "(54) 99999-9999", required: !conta }),
+      conta ? null : campo("E-mail para receber a resposta (opcional)", { name: "email", type: "email", autocomplete: "email", maxLength: 200, placeholder: "voce@exemplo.com" }),
       campo("O que sua empresa faz?", { name: "negocio", maxLength: 160, placeholder: "Ex.: barbearia no centro" }),
       campo("Quer contar mais? (opcional)", { name: "mensagem", linhas: true, rows: 2, maxLength: 2000 }),
       el("input", { name: "site", className: "lwc-isca", tabIndex: -1, autocomplete: "off", "aria-hidden": "true" }),
@@ -140,9 +155,10 @@
       var f = form.elements;
       var falta = !f.nome.value.trim() ? [f.nome, "Escreva seu nome."]
         : (!conta || f.whatsapp.value.trim()) && f.whatsapp.value.replace(/\D/g, "").length < 10 ? [f.whatsapp, "Confira o telefone com DDD."]
+        : !conta && f.email.value.trim() && !f.email.validity.valid ? [f.email, "Confira o e-mail."]
         : !f.aceite.checked ? [f.aceite, "Marque a caixinha para a gente poder responder."] : null;
       if (falta) { aviso.textContent = falta[1]; falta[0].focus(); return; }
-      var dados = { nome: f.nome.value, whatsapp: f.whatsapp.value, negocio: f.negocio.value, mensagem: f.mensagem.value, plano: escolha.plano, origem: origem, passe: conta ? conta.passe : "", visita: window.loopVisita || "", aceite: true, site: f.site.value };
+      var dados = { nome: f.nome.value, whatsapp: f.whatsapp.value, email: conta ? "" : f.email.value.trim(), negocio: f.negocio.value, mensagem: f.mensagem.value, plano: escolha.plano, origem: origem, passe: conta ? conta.passe : "", visita: window.loopVisita || "", aceite: true, site: f.site.value };
       enviar.disabled = true; aviso.textContent = "";
       pedir("/api/conversas", dados).then(function (d) {
         abrirSessao(d);
@@ -224,12 +240,12 @@
       var hora = new Date(m.criado).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
       var quem = m.autor === "cliente" ? "" : m.autor === "auto" ? "Resposta automática, " : "Loop Web, ";
       lista.appendChild(el("div", { className: "lwc-m " + (m.autor === "cliente" ? "eu" : "eles") }, el("p", { texto: m.texto }), el("small", { texto: quem + hora })));
-      if (m.autor === "equipe" && caixa.hidden && m.id > (sessao.lida || 0)) { naoLidas++; atualizarContador(); }
+      if (m.autor === "equipe" && (caixa.hidden || document.hidden) && m.id > (sessao.lida || 0)) { naoLidas++; atualizarContador(); }
     });
-    if (!caixa.hidden) marcarLida();
+    if (!caixa.hidden && !document.hidden) marcarLida();
     lista.scrollTop = lista.scrollHeight;
   }
-  function marcarLida() { naoLidas = 0; atualizarContador(); if (sessao && sessao.lida !== ultimoId) { sessao.lida = ultimoId; guardar(sessao); } }
+  function marcarLida() { naoLidas = 0; atualizarContador(); if (sessao && sessao.lida !== ultimoId) { sessao.lida = ultimoId; guardar(sessao); if (!document.hidden) pedir("/api/lida", { ate: ultimoId }).catch(function () {}); } }
 
   function sincronizar() {
     return pedir("/api/mensagens?desde=" + ultimoId).then(function (d) { receber(d.mensagens); mostrarPasso(d.passo); mostrarPresenca(d.online); });
@@ -272,8 +288,8 @@
     if (!aberto) { abrir.focus(); return; }
     if (sessao) { marcarLida(); lista.scrollTop = lista.scrollHeight; caixa.querySelector("textarea").focus(); }
     else {
-      if (!corpoChat.firstChild) telaEscolha(); else corpoChat.querySelector("button, input").focus();
-      pedir("/api/estado").then(function (d) { mostrarPresenca(d.online); if (googleId !== d.google) { googleId = d.google; prepararGoogle(); } }).catch(function () {});
+      if (origem === "entrar" && !conta) telaEntrar(); else if (!corpoChat.firstChild || corpoChat.querySelector(".lwc-entrar")) telaEscolha(); else corpoChat.querySelector("button, input").focus();
+      pedir("/api/estado").then(function (d) { mostrarPresenca(d.online); if (!d.google) { if (corpoChat.querySelector(".lwc-entrar")) telaEscolha(); } else if (googleId !== d.google) { googleId = d.google; prepararGoogle(); } }).catch(function () {});
     }
   }
   abrir.addEventListener("click", function () { if (caixa.hidden) origem = "botão flutuante"; alternar(caixa.hidden); });
@@ -285,7 +301,11 @@
     e.preventDefault(); origem = a.dataset.chat || "página"; alternar(true);
   });
 
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && sessao && !caixa.hidden) marcarLida(); });
+  function peloLink() { if (location.hash === "#chat" && caixa.hidden) { origem = sessao ? "e-mail" : "entrar"; alternar(true); } }
+  addEventListener("hashchange", peloLink);
   document.body.append(caixa, abrir);
   document.body.classList.add("lwc-pronto");
   if (sessao) { telaConversa(); conectar(); } else { sessao = null; }
+  atualizarEntrar(); peloLink();
 })();
