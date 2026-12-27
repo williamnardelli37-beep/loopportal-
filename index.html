@@ -11,6 +11,7 @@
 <link href="assets/apple-touch-icon.png" rel="apple-touch-icon"/>
 <link href="css/styles.css" rel="stylesheet"/>
 <link href="css/chat.css" rel="stylesheet"/>
+<link href="css/extras.css" rel="stylesheet"/>
 </head>
 <body class="season-december">
 <a class="skip-link" href="#home">Pular para o conteúdo</a>
@@ -18,7 +19,7 @@
 <a aria-label="Loop Web" class="logo" href="#home"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/loop-web-logo-escuro.svg"/><img alt="Loop Web" height="38" src="assets/loop-web-logo.svg" width="160"/></picture></a>
 <button aria-controls="primary-nav" aria-expanded="false" aria-label="Abrir menu" class="menu-toggle" id="menu-toggle" type="button"><span></span><span></span><span></span></button>
 <nav aria-label="Navegação principal" id="primary-nav"><a href="#provas">Clientes</a><a href="#servicos">O que fazemos</a><a href="#preco">Planos</a><a href="#sistema-ai">Sistema com AI</a><a href="#instagram">Instagram</a><a href="#termos">Termos</a><a href="#duvidas">Dúvidas</a><a href="#area-do-cliente">Área do cliente</a></nav>
-<div class="navr"><a class="btn ghost sm" data-chat="entrar" href="#area-do-cliente">Entrar</a></div>
+<div class="navr"><a class="btn ghost sm" href="#entrar">Entrar</a></div>
 </div></header>
 <main id="home">
 <div class="hero ap home-hero"><img class="holiday-tree" src="assets/natal-arvore.webp" alt="" aria-hidden="true" fetchpriority="high" decoding="async"/><span class="season-kicker">EDIÇÃO ESPECIAL DE NATAL</span><h1>Seu site pronto.<br/>Antes de pagar.</h1><p>Sites e sistema de vendas para lojas, a partir de R$&nbsp;49,90 por mês.</p>
@@ -84,6 +85,13 @@
 <div class="feat"><div class="ic"><svg fill="none" height="24" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg></div><h3>A gente conecta para você</h3><p>Você não precisa mexer em código. Nossa equipe liga a sua conta do Mercado Pago à sua loja.</p></div>
 </div>
 <p class="fine">As taxas de cada forma de pagamento são definidas pelo Mercado Pago. Mercado Pago é marca de seus respectivos titulares, e a Loop Web é uma empresa independente.</p>
+<div class="demo" id="demo-checkout">
+<div class="demo-topo"><h3>Teste o checkout como se fosse seu cliente</h3><p>Demonstração com loja e dados fictícios. Nada é cobrado e nada é enviado.</p></div>
+<div class="demo-telas">
+<div class="demo-loja" data-loja="" aria-live="polite"></div>
+<div class="demo-painel"><h4>Enquanto isso, no seu sistema</h4><div data-painel="" aria-live="polite"></div></div>
+</div>
+</div>
 <div style="margin-top:26px"><a class="btn buy" data-wa="" href="#">Quero receber pelo Mercado Pago</a></div>
 </div></section>
 <section id="como"><div class="wrap">
@@ -231,6 +239,25 @@
 </div></div>
 </main>
 
+<main hidden="" id="entrar">
+<div class="login">
+<div class="login-caixa" data-fora="">
+<img alt="Loop Web" height="44" src="assets/loop-web-logo.svg" width="185"/>
+<h1>Entre na sua conta</h1>
+<p>Veja seus pedidos e continue suas conversas em qualquer aparelho.</p>
+<div class="login-google" data-google=""></div>
+<p class="login-aviso" data-aviso="" role="status"></p>
+<p class="login-nota">Recebemos do Google só seu nome e e-mail, nunca sua senha. Ao entrar, você concorda com os <a href="#termos">Termos de Uso</a> e a <a href="#privacidade">Política de Privacidade</a>.</p>
+<p class="login-novo">Primeira vez aqui? <a data-chat="tela de login" href="#entrar">Peça uma prévia grátis</a></p>
+</div>
+<div class="conta" data-dentro="" hidden="">
+<h1 data-nome="">Olá</h1>
+<p class="conta-email" data-email=""></p>
+<div data-lista=""></div>
+<div class="conta-acoes"><button class="btn ghost" data-nova="" type="button">Fazer novo pedido</button><a class="btn ghost" href="#area-do-cliente">Assinar contrato</a><button class="conta-sair" data-sair="" type="button">Sair da conta</button></div>
+</div>
+</div>
+</main>
 <main hidden="" id="cliente">
 <span aria-hidden="true" class="route-anchor" id="area-do-cliente"></span>
 <div class="chead" style="padding-bottom:40px"><div class="wrap">
@@ -239,7 +266,7 @@
 <h1>Assine seu contrato online.</h1>
 <p class="lead">Entre no LOOP AUTH, leia o contrato e assine digitalmente. Sem papel e sem sair de casa.</p>
 </div>
-<div class="wrap"><div class="cta"><a class="btn buy" href="https://loop-auth-flow.base44.app/" rel="noopener" target="_blank">Abrir LOOP AUTH</a><a class="btn ghost" data-chat="entrar" href="#area-do-cliente">Entrar com o Google</a></div></div></div>
+<div class="wrap"><div class="cta"><a class="btn buy" href="https://loop-auth-flow.base44.app/" rel="noopener" target="_blank">Abrir LOOP AUTH</a><a class="btn ghost" href="#entrar">Entrar com o Google</a></div></div></div>
 <section class="alt"><div class="wrap">
 <h2>Como assinar</h2><p class="sub">Três passos, feitos em poucos minutos.</p>
 <div class="steps">
@@ -314,7 +341,7 @@
 <p class="upd">Última atualização: 27 de dezembro de 2026</p>
 <p>A Loop Web respeita a sua privacidade e trata dados pessoais conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018, a LGPD). Aqui explicamos quais dados usamos, por quê e quais são os seus direitos.</p>
 <h2>1. Quais dados coletamos</h2>
-<ul><li><b>Dados que você nos envia:</b> ao nos chamar no WhatsApp, recebemos seu número, seu nome, o nome da sua empresa, o ramo de atividade e o conteúdo da conversa, incluindo imagens e arquivos que você mandar.</li><li><b>Chat do site:</b> ao iniciar uma conversa, coletamos seu nome, seu telefone, seu e-mail (se você informar), o ramo da sua empresa, o plano de interesse, o botão do site que abriu o chat e as mensagens trocadas. Se você entrar com o Google, recebemos dele só o nome, o e-mail e um código da sua conta, para você retomar a conversa em qualquer aparelho. Nunca recebemos sua senha. Para evitar abusos, guardamos por até uma hora um código gerado a partir do seu endereço IP. Seu navegador guarda uma chave para você continuar a conversa depois.</li><li><b>Medição de visitas:</b> registramos as partes do site que você viu e por quanto tempo, os botões principais em que clicou, o tipo de aparelho e o site de onde veio. Se você aceitar no aviso, um código guardado no seu navegador nos permite reconhecer suas próximas visitas. Se você iniciar uma conversa no chat, a visita passa a ser ligada ao seu contato. Se recusar, nada disso é registrado. Apagamos os dados de visita depois de 90 dias.</li><li><b>Dados técnicos:</b> as imagens de prévia dos sites de clientes são solicitadas ao serviço mShots, da WordPress.com, que pode receber seu endereço IP e informações técnicas do navegador ao carregar essas imagens. As fontes de texto são fornecidas pelo próprio sistema do seu dispositivo.</li><li><b>Sua escolha sobre o aviso de privacidade:</b> guardamos no seu próprio navegador a informação de que você fechou o aviso, para não mostrá-lo de novo.</li></ul>
+<ul><li><b>Dados que você nos envia:</b> ao nos chamar no WhatsApp, recebemos seu número, seu nome, o nome da sua empresa, o ramo de atividade e o conteúdo da conversa, incluindo imagens e arquivos que você mandar.</li><li><b>Chat do site:</b> ao iniciar uma conversa, coletamos seu nome, seu telefone, seu e-mail (se você informar), o ramo da sua empresa, o plano de interesse, o botão do site que abriu o chat e as mensagens trocadas. Se você entrar com o Google, recebemos dele só o nome, o e-mail e um código da sua conta, para você retomar a conversa em qualquer aparelho. O login fica ativo por 90 dias ou até você sair. Nunca recebemos sua senha. Para evitar abusos, guardamos por até uma hora um código gerado a partir do seu endereço IP. Seu navegador guarda uma chave para você continuar a conversa depois.</li><li><b>Medição de visitas:</b> registramos as partes do site que você viu e por quanto tempo, os botões principais em que clicou, o tipo de aparelho e o site de onde veio. Se você aceitar no aviso, um código guardado no seu navegador nos permite reconhecer suas próximas visitas. Se você iniciar uma conversa no chat, a visita passa a ser ligada ao seu contato. Se recusar, nada disso é registrado. Apagamos os dados de visita depois de 90 dias.</li><li><b>Dados técnicos:</b> as imagens de prévia dos sites de clientes são solicitadas ao serviço mShots, da WordPress.com, que pode receber seu endereço IP e informações técnicas do navegador ao carregar essas imagens. As fontes de texto são fornecidas pelo próprio sistema do seu dispositivo.</li><li><b>Sua escolha sobre o aviso de privacidade:</b> guardamos no seu próprio navegador a informação de que você fechou o aviso, para não mostrá-lo de novo.</li></ul>
 <p>Esses dados não são usados para publicidade em outros sites nem vendidos. Para mudar sua escolha, <a data-visitas="mudar" href="#privacidade" style="text-decoration:underline">abra o aviso de novo</a>.</p>
 <h2>2. Para que usamos os dados</h2>
 <ul><li>Responder seu contato e enviar a prévia do seu site.</li><li>Entender quais planos e serviços interessam a quem visita o site.</li><li>Contratar, criar, manter e dar suporte ao seu site ou sistema.</li><li>Cobrar os valores combinados e cumprir obrigações legais.</li></ul>
@@ -348,5 +375,6 @@
 <script defer="" src="js/app.js"></script>
 <script defer="" src="js/chat.js"></script>
 <script defer="" src="js/visitas.js"></script>
+<script defer="" src="js/checkout-demo.js"></script>
 </body>
 </html>

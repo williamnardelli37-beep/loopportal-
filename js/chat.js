@@ -21,8 +21,12 @@
   var ultimoId = 0, soquete = null, espera = 1000, pulso = null, religar = null, naoLidas = 0, vistos = {};
 
   function ler() { try { return JSON.parse(localStorage.getItem(GUARDA)) || null; } catch (e) { return null; } }
+  function guardarConta(v) {
+    conta = v; atualizarEntrar();
+    try { if (v) localStorage.setItem("loopweb-conta", JSON.stringify(v)); else localStorage.removeItem("loopweb-conta"); } catch (e) { /* vale só nesta visita */ }
+  }
   function guardar(v) {
-    sessao = v; atualizarEntrar();
+    sessao = v;
     try { if (v) localStorage.setItem(GUARDA, JSON.stringify(v)); else localStorage.removeItem(GUARDA); } catch (e) { /* vale só nesta visita */ }
   }
   function el(tag, props) {
@@ -37,9 +41,9 @@
   }
   function credencial() { return sessao.id + "." + sessao.chave; }
 
-  function pedir(caminho, corpo) {
+  function pedir(caminho, corpo, passe) {
     var opcoes = { headers: {} };
-    if (sessao) opcoes.headers.Authorization = "Bearer " + credencial();
+    if (passe || sessao) opcoes.headers.Authorization = "Bearer " + (passe || credencial());
     if (corpo) { opcoes.method = "POST"; opcoes.headers["Content-Type"] = "application/json"; opcoes.body = JSON.stringify(corpo); }
     return fetch(SERVIDOR + caminho, opcoes).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
@@ -50,7 +54,7 @@
   }
 
   /* ---------- login com Google ---------- */
-  var conta = null, googleId = "", scriptGoogle = null, caixaGoogle = el("div", { className: "lwc-google", hidden: true });
+  var conta = null, googleId = "", googlePagina = document.querySelector("#entrar [data-google]"), scriptGoogle = null, caixaGoogle = el("div", { className: "lwc-google", hidden: true });
   function carregarGoogle() {
     return scriptGoogle = scriptGoogle || new Promise(function (ok, falha) {
       var s = el("script", { src: "https://accounts.google.com/gsi/client", async: true });
@@ -59,26 +63,29 @@
     });
   }
   function prepararGoogle() {
-    if (!googleId || conta || sessao) return;
+    if (!googleId || conta) return;
     Promise.all([pedir("/api/google/inicio", {}), carregarGoogle()]).then(function (r) {
       google.accounts.id.initialize({ client_id: googleId, nonce: r[0].nonce, callback: entrou, ux_mode: "popup" });
       caixaGoogle.replaceChildren(); caixaGoogle.hidden = false;
       if (caixaGoogle.parentNode) caixaGoogle.parentNode.hidden = false;
-      google.accounts.id.renderButton(caixaGoogle, { theme: "outline", size: "large", text: "signin_with", shape: "pill", width: 300, locale: "pt-BR" });
-    }).catch(function () { caixaGoogle.hidden = true; if (corpoChat.querySelector(".lwc-entrar")) corpoChat.querySelector(".lwc-erro").textContent = "O login do Google não carregou. Verifique a internet ou um bloqueador de anúncios."; });
+      var estilo = { theme: "outline", size: "large", text: "signin_with", shape: "pill", width: 300, locale: "pt-BR" };
+      google.accounts.id.renderButton(caixaGoogle, estilo);
+      if (googlePagina) { googlePagina.replaceChildren(); google.accounts.id.renderButton(googlePagina, estilo); avisoLogin(""); }
+    }).catch(function () { caixaGoogle.hidden = true; avisoLogin("O login do Google não carregou. Verifique a internet ou um bloqueador de anúncios e recarregue a página."); });
   }
   function entrou(r) {
     pedir("/api/google", { credencial: r.credential }).then(function (d) {
-      if (d.id) { abrirSessao(d); return; }
-      conta = d; caixaGoogle.hidden = true;
-      if (escolha) telaDados(); else telaEscolha();
+      guardarConta({ passe: d.passe, nome: d.nome, email: d.email }); caixaGoogle.hidden = true;
+      if (d.id) abrirSessao(d); else if (escolha) telaDados(); else telaEscolha();
+      if (location.hash === "#entrar") mostrarPagina();
     }).catch(function (e) {
       prepararGoogle();
+      avisoLogin(e.status ? e.message : "Sem conexão com o servidor. Tente de novo.");
       var a = corpoChat.querySelector(".lwc-erro"); if (a) a.textContent = e.status ? e.message : "Sem conexão com o chat. Tente de novo.";
     });
   }
   function abrirSessao(d) {
-    guardar({ id: d.id, chave: d.chave }); conta = null;
+    guardar({ id: d.id, chave: d.chave });
     telaConversa(); receber(d.mensagens); mostrarPasso(d.passo); mostrarPresenca(d.online); conectar();
   }
 
@@ -97,19 +104,61 @@
   }
   function atualizarContador() { contador.hidden = !naoLidas; contador.textContent = naoLidas; }
 
-  /* ---------- entrar na conta ---------- */
-  function telaEntrar() {
-    corpoChat.replaceChildren();
-    var nova = el("button", { type: "button", className: "lwc-pessoa", texto: "Ainda não conversei com vocês, quero começar" });
-    nova.addEventListener("click", telaEscolha);
-    corpoChat.appendChild(el("div", { className: "lwc-passo lwc-entrar" },
-      el("h2", { texto: "Entre na sua conta" }),
-      el("p", { texto: "Use sua conta Google para ver suas conversas e pedidos em qualquer aparelho." }),
-      el("div", {}, caixaGoogle), el("p", { className: "lwc-erro", role: "alert" }), nova));
-  }
+  /* ---------- tela de login (#entrar) ---------- */
+  var pagina = document.getElementById("entrar"), depoisDoLogin = false;
+  var SITUACAO = { novo: "Recebido", conversando: "Em atendimento", previa: "Prévia enviada", negociando: "Em conversa", fechado: "Site contratado", perdido: "Encerrado" };
+  function parte(nome) { return pagina.querySelector("[data-" + nome + "]"); }
+  function avisoLogin(t) { if (pagina) parte("aviso").textContent = t; }
   function atualizarEntrar() {
-    document.querySelectorAll('.navr [data-chat="entrar"]').forEach(function (b) { b.textContent = sessao ? "Minha conversa" : "Entrar"; });
+    document.querySelectorAll('.navr a[href="#entrar"]').forEach(function (b) { b.textContent = conta ? "Minha conta" : "Entrar"; });
+    if (!pagina) return;
+    parte("fora").hidden = !!conta; parte("dentro").hidden = !conta;
+    if (conta) { parte("nome").textContent = "Olá, " + conta.nome.split(" ")[0]; parte("email").textContent = conta.email; }
   }
+  function mostrarPagina() {
+    if (!pagina || location.hash !== "#entrar") return;
+    atualizarEntrar();
+    if (conta) return carregarConta();
+    avisoLogin("Carregando o login do Google…");
+    pedir("/api/estado").then(function (d) {
+      if (!d.google) { avisoLogin("O login está sendo ativado. Enquanto isso, fale com a gente pelo chat."); return; }
+      googleId = d.google; prepararGoogle();
+    }).catch(function () { avisoLogin("Sem conexão com o servidor. Verifique a internet e recarregue a página."); });
+  }
+  function carregarConta() {
+    var lista = parte("lista");
+    pedir("/api/conta", null, conta.passe).then(function (d) {
+      lista.replaceChildren();
+      if (!d.conversas.length) lista.appendChild(el("p", { className: "conta-vazia", texto: "Você ainda não tem pedidos. Conte o que precisa e receba uma prévia grátis do seu site." }));
+      d.conversas.forEach(function (c) {
+        var abrirBt = el("button", { type: "button", className: "btn buy", texto: "Abrir conversa" });
+        abrirBt.addEventListener("click", function () {
+          abrirBt.disabled = true;
+          pedir("/api/conta/abrir", { id: c.id }, conta.passe).then(function (r) { abrirSessao(r); if (caixa.hidden) alternar(true); })
+            .catch(function (e) { lista.appendChild(el("p", { className: "conta-erro", role: "alert", texto: e.status ? e.message : "Sem conexão. Tente de novo." })); })
+            .then(function () { abrirBt.disabled = false; });
+        });
+        lista.appendChild(el("article", { className: "conta-item" }, el("div", {},
+          el("h2", { texto: c.empresa || "Seu pedido" }),
+          el("p", { texto: (c.perguntas ? "Faltam respostas para enviar o pedido" : SITUACAO[c.etapa]) + (c.plano ? ", plano " + c.plano : "") + ", desde " + new Date(c.criado).toLocaleDateString("pt-BR") })), abrirBt));
+      });
+      if (depoisDoLogin && d.conversas.length) { depoisDoLogin = false; lista.querySelector("button").click(); }
+    }).catch(function (e) {
+      if (e.status === 401) { guardarConta(null); mostrarPagina(); return; }
+      lista.replaceChildren(el("p", { className: "conta-erro", role: "alert", texto: "Não consegui carregar seus pedidos. Recarregue a página." }));
+    });
+  }
+  if (pagina) {
+    parte("nova").addEventListener("click", function () { if (sessao) encerrada(); origem = "minha conta"; alternar(true); telaEscolha(); });
+    parte("sair").addEventListener("click", function () {
+      var passe = conta.passe;
+      if (sessao) pedir("/api/sair", {}).catch(function () {});
+      pedir("/api/conta/sair", {}, passe).catch(function () {});
+      if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
+      guardarConta(null); if (!caixa.hidden) alternar(false); encerrada(); mostrarPagina();
+    });
+  }
+  addEventListener("hashchange", mostrarPagina);
 
   /* ---------- 1. o que a pessoa precisa ---------- */
   function telaEscolha() {
@@ -164,7 +213,7 @@
         abrirSessao(d);
       }).catch(function (e) {
         enviar.disabled = false;
-        if (e.status === 401) { conta = null; telaDados(); prepararGoogle(); corpoChat.querySelector(".lwc-erro").textContent = e.message; return; }
+        if (e.status === 401) { guardarConta(null); telaDados(); prepararGoogle(); corpoChat.querySelector(".lwc-erro").textContent = e.message; return; }
         aviso.textContent = e.status ? e.message : "Sem conexão com o chat. O que você escreveu continua aqui, tente de novo.";
       });
     });
@@ -288,8 +337,8 @@
     if (!aberto) { abrir.focus(); return; }
     if (sessao) { marcarLida(); lista.scrollTop = lista.scrollHeight; caixa.querySelector("textarea").focus(); }
     else {
-      if (origem === "entrar" && !conta) telaEntrar(); else if (!corpoChat.firstChild || corpoChat.querySelector(".lwc-entrar")) telaEscolha(); else corpoChat.querySelector("button, input").focus();
-      pedir("/api/estado").then(function (d) { mostrarPresenca(d.online); if (!d.google) { if (corpoChat.querySelector(".lwc-entrar")) telaEscolha(); } else if (googleId !== d.google) { googleId = d.google; prepararGoogle(); } }).catch(function () {});
+      if (!corpoChat.firstChild) telaEscolha(); else corpoChat.querySelector("button, input").focus();
+      pedir("/api/estado").then(function (d) { mostrarPresenca(d.online); if (d.google && googleId !== d.google) { googleId = d.google; prepararGoogle(); } }).catch(function () {});
     }
   }
   abrir.addEventListener("click", function () { if (caixa.hidden) origem = "botão flutuante"; alternar(caixa.hidden); });
@@ -302,10 +351,11 @@
   });
 
   document.addEventListener("visibilitychange", function () { if (!document.hidden && sessao && !caixa.hidden) marcarLida(); });
-  function peloLink() { if (location.hash === "#chat" && caixa.hidden) { origem = sessao ? "e-mail" : "entrar"; alternar(true); } }
+  function peloLink() { if (location.hash === "#chat" && caixa.hidden) { if (sessao) { origem = "e-mail"; alternar(true); } else { depoisDoLogin = true; location.hash = "entrar"; } } }
   addEventListener("hashchange", peloLink);
   document.body.append(caixa, abrir);
   document.body.classList.add("lwc-pronto");
   if (sessao) { telaConversa(); conectar(); } else { sessao = null; }
-  atualizarEntrar(); peloLink();
+  try { conta = JSON.parse(localStorage.getItem("loopweb-conta")) || null; } catch (e) { conta = null; }
+  atualizarEntrar(); peloLink(); mostrarPagina();
 })();

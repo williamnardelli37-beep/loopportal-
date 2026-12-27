@@ -69,7 +69,8 @@
   document.addEventListener("click", function (e) {
     var a = e.target.closest("a, button"); if (!a || a.closest("#lwc")) return;
     var plano = a.closest(".plan");
-    if (plano && a.matches("[data-wa]")) clicou("Plano " + plano.querySelector("h3").textContent.trim());
+    if (a.matches("[data-pagar-demo]")) clicou("Testou o checkout");
+    else if (plano && a.matches("[data-wa]")) clicou("Plano " + plano.querySelector("h3").textContent.trim());
     else if (a.matches("[data-wa]")) clicou("Pediu prévia");
     else if (a.matches("[data-live]") || (a.closest("#provas") && a.href)) clicou("Viu site de cliente");
     else if (/apps\.apple\.com/.test(a.href)) clicou("App do Sebo");
