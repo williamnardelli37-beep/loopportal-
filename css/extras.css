@@ -196,3 +196,10 @@
 @media (max-width: 860px) { .av { grid-template-columns: minmax(0, 1fr); } .av-form { padding: 22px 18px; } }
 
 .av-form .lwc-isca { position: absolute; left: -9999px; }
+
+/* Botão "Avaliar", logo acima do "Fale com a gente" */
+.av-abrir { position: fixed; z-index: 39; right: 20px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 20px; border: 1px solid #005f73; border-radius: 999px; background: #fffaf0; color: #004b5b; box-shadow: 0 8px 24px rgba(0, 18, 25, .2); font-size: 15px; font-weight: 600; line-height: 1.2; }
+.av-abrir:hover { background: #fff; text-decoration: none; }
+.av-abrir[hidden], .lwc-aberto .av-abrir { display: none; }
+.av-abrir span { color: #c97a00; font-size: 19px; line-height: 1; }
+@media (max-width: 600px) { .av-abrir { right: 12px; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); } .privacy-notice-open .av-abrir { display: none; } }
