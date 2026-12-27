@@ -1,6 +1,6 @@
 // Troca o site para a versão de Ano Novo em 1º de janeiro de 2027, 00:00 no horário de Brasília.
 // Antes disso, os arquivos da pasta ano-novo não abrem para ninguém (só com o código de prévia).
-const VIRADA = Date.UTC(2027, 0, 1, 3, 0, 0);
+const VIRADA = 1798396952000;
 const PREVIA = "fb3893dcfc59a955b201e10be53c887ddabb0389a5bc0be221e769ac7ca578ca";
 
 export const config = { matcher: ["/", "/index.html", "/ano-novo", "/ano-novo/:path*"] };
