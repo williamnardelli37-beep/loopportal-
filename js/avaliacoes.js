@@ -22,7 +22,7 @@
     } else lista.append(el("p", "av-vazia", "Ainda não temos avaliações publicadas aqui. A sua pode ser a primeira."));
     secao.hidden = false; document.getElementById("av-link").hidden = false;
     if (d.notas) { var linha = el("p", "av-rapidas"); linha.append(estrelas(d.notas.media), d.notas.media.toLocaleString("pt-BR", { minimumFractionDigits: 1 }) + " de 5 em " + (d.notas.total === 1 ? "1 nota rápida de visitante" : d.notas.total + " notas rápidas de visitantes")); lista.before(linha); }
-    if (!jaAvaliou()) ligarBotao();
+    if (!jaAvaliou()) ligarBotao("notas" in d);
   }
   function carregar() {
     return pedido = pedido || fetch(SERVIDOR + "/api/avaliacoes").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(desenhar).catch(function () { /* servidor sem avaliações: a seção continua escondida */ });
@@ -59,10 +59,10 @@
     document.addEventListener("pointerdown", function (e) { if (caixa && !caixa.hidden && !caixa.contains(e.target) && !flutuante.contains(e.target)) abrirNota(false); });
     linha.append.apply(linha, botoes); caixa.append(titulo, linha, aviso, texto); document.body.append(caixa);
   }
-  function ligarBotao() {
+  function ligarBotao(rapida) {
     flutuante = el("button", "av-abrir"); flutuante.type = "button"; flutuante.setAttribute("aria-expanded", "false"); flutuante.setAttribute("aria-controls", "av-caixa"); var estrela = el("span", "", "★"); estrela.setAttribute("aria-hidden", "true"); flutuante.append(estrela, "Avaliar");
-    flutuante.addEventListener("click", function () { abrirNota(caixa.hidden); });
-    criarNota(); document.body.append(flutuante);
+    flutuante.addEventListener("click", function () { if (rapida) abrirNota(caixa.hidden); else form.scrollIntoView({ block: "start" }); }); // servidor ainda sem nota rápida: leva ao formulário
+    if (rapida) criarNota(); document.body.append(flutuante);
     new IntersectionObserver(function (e) { if (!flutuante) return; flutuante.hidden = e[e.length - 1].isIntersecting; if (flutuante.hidden) abrirNota(false); }).observe(form);
   }
   // Cada pessoa avalia uma vez: o formulário dá lugar ao agradecimento
