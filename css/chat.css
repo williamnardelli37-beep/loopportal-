@@ -41,6 +41,15 @@
 .lwc-m.eu p { border-radius: 15px 15px 4px; background: var(--t); color: #fff; box-shadow: none; }
 .lwc-m small { display: block; margin: 3px 4px 0; color: #55666a; font-size: 12px; }
 .lwc-lista + .lwc-erro { padding: 0 16px; }
+.lwc-passos { padding: 10px 14px 4px; border-top: 1px solid var(--l); background: #fff; }
+.lwc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lwc-chips button { min-height: 42px; padding: 8px 14px; border: 1px solid var(--t); border-radius: 999px; background: #fff; color: var(--t); font-size: 15px; font-weight: 550; cursor: pointer; }
+.lwc-chips button[aria-pressed="true"] { background: var(--t); color: #fff; }
+@media (hover: hover) { .lwc-chips button:not([aria-pressed="true"]):hover { background: #e3f0ef; } }
+.lwc-chips button:disabled { opacity: .5; cursor: default; }
+.lwc-passos .lwc-enviar { width: 100%; margin-top: 10px; }
+.lwc-pessoa { margin-top: 6px; padding: 8px 0; border: 0; background: none; color: #42545a; font-size: 14px; text-decoration: underline; cursor: pointer; }
+.lwc-passos:not([hidden]) ~ .lwc-escrever { border-top: 0; }
 .lwc-escrever { display: flex; align-items: flex-end; gap: 8px; padding: 12px; border-top: 1px solid var(--l); background: #fff; }
 .lwc-escrever textarea { min-height: 46px; max-height: 120px; field-sizing: content; }
 @media (max-width: 600px) {

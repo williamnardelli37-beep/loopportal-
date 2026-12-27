@@ -79,7 +79,7 @@
   }
   function abrirSessao(d) {
     guardar({ id: d.id, chave: d.chave }); conta = null;
-    telaConversa(); receber(d.mensagens); mostrarPresenca(d.online); conectar();
+    telaConversa(); receber(d.mensagens); mostrarPasso(d.passo); mostrarPresenca(d.online); conectar();
   }
 
   /* ---------- estrutura ---------- */
@@ -157,9 +157,43 @@
   }
 
   /* ---------- 3. conversa ---------- */
-  var lista = null;
+  var lista = null, caixaPasso = null;
+  // Botões das perguntas automáticas
+  function mostrarPasso(p) {
+    if (!caixaPasso) return;
+    caixaPasso.replaceChildren(); caixaPasso.hidden = !p;
+    if (!p) return;
+    var marcadas = [], opcoes = el("div", { className: "lwc-chips" });
+    (p.opcoes || []).forEach(function (o) {
+      var b = el("button", { type: "button", texto: o });
+      if (p.varias) b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () {
+        if (!p.varias) return mandar(o);
+        var i = marcadas.indexOf(o); if (i < 0) marcadas.push(o); else marcadas.splice(i, 1);
+        b.setAttribute("aria-pressed", String(i < 0)); seguir.disabled = !marcadas.length;
+      });
+      opcoes.appendChild(b);
+    });
+    if (p.pular) { var pular = el("button", { type: "button", texto: p.pular }); pular.addEventListener("click", function () { mandar(p.pular); }); opcoes.appendChild(pular); }
+    var seguir = el("button", { type: "button", className: "lwc-enviar", texto: "Continuar", disabled: true, hidden: !p.varias });
+    seguir.addEventListener("click", function () { mandar(marcadas.join(", ")); });
+    var pessoa = el("button", { type: "button", className: "lwc-pessoa", texto: "Falar com uma pessoa" });
+    pessoa.addEventListener("click", function () { travar(true); pedir("/api/pessoa", {}).then(sincronizar).catch(falhou); });
+    caixaPasso.append(opcoes, seguir, pessoa);
+    lista.scrollTop = lista.scrollHeight;
+  }
+  function travar(sim) { caixaPasso.querySelectorAll("button").forEach(function (b) { if (sim || !b.classList.contains("lwc-enviar")) b.disabled = sim; }); }
+  function falhou(e) {
+    if (e.status === 401) return encerrada();
+    travar(false); corpoChat.querySelector(".lwc-erro").textContent = e.status ? e.message : "Sem conexão. Tente de novo.";
+  }
+  function mandar(t) {
+    travar(true); corpoChat.querySelector(".lwc-erro").textContent = "";
+    pedir("/api/mensagens", { texto: t }).then(sincronizar).catch(falhou);
+  }
   function telaConversa() {
     lista = el("div", { className: "lwc-lista", role: "log", "aria-live": "polite" });
+    caixaPasso = el("div", { className: "lwc-passos", hidden: true });
     vistos = {}; ultimoId = 0;
     var aviso = el("p", { className: "lwc-erro", role: "alert" });
     var texto = el("textarea", { rows: 1, maxLength: 2000, placeholder: "Escreva sua mensagem", "aria-label": "Sua mensagem" });
@@ -172,13 +206,13 @@
       ev.preventDefault();
       var t = texto.value.trim(); if (!t || botao.disabled) return;
       botao.disabled = true; aviso.textContent = "";
-      pedir("/api/mensagens", { texto: t }).then(function (d) { texto.value = ""; receber([d.msg]); })
+      pedir("/api/mensagens", { texto: t }).then(function () { texto.value = ""; return sincronizar(); })
         .catch(function (e) { if (e.status === 401) return encerrada(); aviso.textContent = e.status ? e.message : "Sem conexão. Sua mensagem continua aqui, tente de novo."; })
         .then(function () { botao.disabled = false; texto.focus(); });
     });
     var sair = el("button", { type: "button", className: "lwc-sair", texto: "Sair desta conversa neste aparelho" });
     sair.addEventListener("click", function () { pedir("/api/sair", {}).then(encerrada, function (e) { if (e.status === 401) encerrada(); else aviso.textContent = "Sem conexão. Você ainda não saiu, tente de novo."; }); });
-    corpoChat.replaceChildren(lista, aviso, form, sair);
+    corpoChat.replaceChildren(lista, caixaPasso, aviso, form, sair);
   }
   function encerrada() { desligar(); guardar(null); naoLidas = 0; atualizarContador(); escolha = null; telaEscolha(); prepararGoogle(); }
 
@@ -198,7 +232,7 @@
   function marcarLida() { naoLidas = 0; atualizarContador(); if (sessao && sessao.lida !== ultimoId) { sessao.lida = ultimoId; guardar(sessao); } }
 
   function sincronizar() {
-    return pedir("/api/mensagens?desde=" + ultimoId).then(function (d) { receber(d.mensagens); mostrarPresenca(d.online); });
+    return pedir("/api/mensagens?desde=" + ultimoId).then(function (d) { receber(d.mensagens); mostrarPasso(d.passo); mostrarPresenca(d.online); });
   }
   function desligar() {
     clearInterval(pulso); clearTimeout(religar);
@@ -216,6 +250,7 @@
       if (e.data === "pong") return;
       var d = JSON.parse(e.data);
       if (d.t === "msg") receber([d.msg]);
+      if (d.t === "passo") mostrarPasso(d.passo);
       if (d.t === "presenca") mostrarPresenca(d.online);
     };
     s.onclose = function (e) {
