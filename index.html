@@ -18,12 +18,13 @@
 <header><div class="wrap nav">
 <a aria-label="Loop Web" class="logo" href="#home"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/loop-web-logo-escuro.svg"/><img alt="Loop Web" height="38" src="assets/loop-web-logo.svg" width="160"/></picture></a>
 <button aria-controls="primary-nav" aria-expanded="false" aria-label="Abrir menu" class="menu-toggle" id="menu-toggle" type="button"><span></span><span></span><span></span></button>
-<nav aria-label="Navegação principal" id="primary-nav"><a href="#provas">Clientes</a><a href="#servicos">O que fazemos</a><a href="#preco">Planos</a><a href="#sistema-ai">Sistema com AI</a><a href="#servidores">Servidores</a><a href="#instagram">Instagram</a><a href="#termos">Termos</a><a href="#duvidas">Dúvidas</a><a href="#area-do-cliente">Área do cliente</a></nav>
+<nav aria-label="Navegação principal" id="primary-nav"><a href="#provas">Clientes</a><a hidden="" href="#avaliacoes" id="av-menu">Avaliações</a><a href="#servicos">O que fazemos</a><a href="#preco">Planos</a><a href="#sistema-ai">Sistema com AI</a><a href="#servidores">Servidores</a><a href="#instagram">Instagram</a><a href="#termos">Termos</a><a href="#duvidas">Dúvidas</a><a href="#area-do-cliente">Área do cliente</a></nav>
 <div class="navr"><a class="btn ghost sm" href="#entrar">Entrar</a></div>
 </div></header>
 <main id="home">
 <div class="hero ap home-hero"><img class="holiday-tree" src="assets/natal-arvore.webp" alt="" aria-hidden="true" fetchpriority="high" decoding="async"/><span class="season-kicker">EDIÇÃO ESPECIAL DE NATAL</span><h1>Seu site pronto.<br/>Antes de pagar.</h1><p>Sites e sistema de vendas para lojas, a partir de R$&nbsp;49,90 por mês.</p>
-<p><a class="pill" data-wa="" href="#">Quero minha prévia grátis</a> <a class="more" href="#provas">Ver sites no ar ›</a></p></div>
+<p><a class="pill" data-wa="" href="#">Quero minha prévia grátis</a> <a class="more" href="#provas">Ver sites no ar ›</a></p>
+<p class="hero-prova"><a href="#provas"><b>4 sites</b> no ar</a><a hidden="" href="#avaliacoes" id="av-hero">Avaliações de clientes</a></p></div>
 <section class="ap gray" id="provas"><h2>Sites de verdade. No ar agora.</h2><p class="sub">Não acredite só na nossa palavra. Abra e use.</p><div class="grid">
 <article class="tile"><h3>GM Obras Construtora</h3><p>Os serviços da construtora apresentados a quem procura obra.</p>
 <p class="lk"><a href="https://gmobrasconstrutora.com" rel="noopener" target="_blank">Visitar gmobrasconstrutora.com ›</a> <button data-live="https://gmobrasconstrutora.com" type="button">Navegar aqui ›</button></p>
@@ -37,6 +38,24 @@
 <article class="tile"><h3>Sebo Só Ler Online</h3><p>A loja virtual do sebo.</p>
 <p class="lk"><a href="https://sebosoleronline.com" rel="noopener" target="_blank">Visitar sebosoleronline.com ›</a> <button data-live="https://sebosoleronline.com" type="button">Navegar aqui ›</button></p>
 <div class="shot"><i></i><i></i><i></i><span>sebosoleronline.com</span><div class="view"><img alt="Tela do site sebosoleronline.com" decoding="async" height="560" loading="lazy" src="https://s0.wp.com/mshots/v1/https%3A%2F%2Fsebosoleronline.com?w=900&amp;h=560" width="900"/></div></div></article>
+</div></section>
+<section hidden="" id="avaliacoes"><div class="wrap av">
+<div class="av-topo"><div><h2>Avaliações de clientes</h2><p class="av-sub">Cada avaliação é lida pela nossa equipe antes de aparecer aqui.</p></div><div class="av-media" hidden="" id="av-media"></div></div>
+<div id="av-lista"></div>
+<form class="av-form" hidden="" id="avaliar" novalidate="">
+<h3>Avalie a Loop Web</h3>
+<p>Já fez ou está fazendo seu site com a gente? Conte como foi, com sinceridade.</p>
+<fieldset class="av-notas"><legend>Sua nota</legend><div>
+<label><input name="nota" type="radio" value="1"/><span aria-hidden="true">★</span><b>1 estrela, ruim</b></label><label><input name="nota" type="radio" value="2"/><span aria-hidden="true">★</span><b>2 estrelas, regular</b></label><label><input name="nota" type="radio" value="3"/><span aria-hidden="true">★</span><b>3 estrelas, bom</b></label><label><input name="nota" type="radio" value="4"/><span aria-hidden="true">★</span><b>4 estrelas, muito bom</b></label><label><input name="nota" type="radio" value="5"/><span aria-hidden="true">★</span><b>5 estrelas, excelente</b></label>
+</div><output id="av-nota">Toque nas estrelas</output></fieldset>
+<label>Seu nome<input autocomplete="name" maxlength="60" name="nome" type="text"/></label>
+<label>Sua empresa (opcional)<input autocomplete="organization" maxlength="80" name="empresa" type="text"/></label>
+<label>Sua avaliação<textarea maxlength="800" name="texto" rows="4"></textarea></label>
+<input aria-hidden="true" autocomplete="off" class="lwc-isca" name="site" tabindex="-1"/>
+<label class="av-aceite"><input name="aceite" type="checkbox"/><span>Aceito que meu nome, minha empresa e esta avaliação apareçam no site, conforme a <a href="#privacidade">Política de Privacidade</a>.</span></label>
+<p class="av-erro" id="av-erro" role="alert"></p>
+<button class="btn buy" type="submit">Enviar avaliação</button>
+</form>
 </div></section>
 <section class="ap black app"><h2>E tem app.</h2><p class="sub">O site do Sebo Só Ler leva o cliente direto ao app Sebo, na App Store para iPhone.</p>
 <p><a class="pill" href="https://apps.apple.com/us/app/sebo/id6845203013" rel="noopener" target="_blank">Ver o app na App Store</a> <a class="more" href="https://sebosoler.com" rel="noopener" target="_blank">Ver no site do sebo ›</a></p></section>
@@ -130,23 +149,6 @@
 <p>Na Área do cliente você assina digitalmente, sem papel e sem sair do site.</p>
 <a class="btn buy" href="#area-do-cliente">Ir para a Área do cliente</a>
 </div></div></section>
-<section hidden="" id="avaliacoes"><div class="wrap av">
-<div class="av-lado"><h2>O que dizem da Loop Web</h2><div class="av-media" hidden="" id="av-media"></div><div id="av-lista"></div></div>
-<form class="av-form" id="avaliar" novalidate="">
-<h3>Avalie a Loop Web</h3>
-<p>Já fez ou está fazendo seu site com a gente? Conte como foi, com sinceridade.</p>
-<fieldset class="av-notas"><legend>Sua nota</legend><div>
-<label><input name="nota" type="radio" value="1"/><span aria-hidden="true">★</span><b>1 estrela, ruim</b></label><label><input name="nota" type="radio" value="2"/><span aria-hidden="true">★</span><b>2 estrelas, regular</b></label><label><input name="nota" type="radio" value="3"/><span aria-hidden="true">★</span><b>3 estrelas, bom</b></label><label><input name="nota" type="radio" value="4"/><span aria-hidden="true">★</span><b>4 estrelas, muito bom</b></label><label><input name="nota" type="radio" value="5"/><span aria-hidden="true">★</span><b>5 estrelas, excelente</b></label>
-</div><output id="av-nota">Toque nas estrelas</output></fieldset>
-<label>Seu nome<input autocomplete="name" maxlength="60" name="nome" type="text"/></label>
-<label>Sua empresa (opcional)<input autocomplete="organization" maxlength="80" name="empresa" type="text"/></label>
-<label>Sua avaliação<textarea maxlength="800" name="texto" rows="4"></textarea></label>
-<input aria-hidden="true" autocomplete="off" class="lwc-isca" name="site" tabindex="-1"/>
-<label class="av-aceite"><input name="aceite" type="checkbox"/><span>Aceito que meu nome, minha empresa e esta avaliação apareçam no site, conforme a <a href="#privacidade">Política de Privacidade</a>.</span></label>
-<p class="av-erro" id="av-erro" role="alert"></p>
-<button class="btn buy" type="submit">Enviar avaliação</button>
-</form>
-</div></section>
 <section class="alt" id="duvidas"><div class="wrap" style="max-width:820px">
 <h2>Perguntas frequentes</h2>
 <p class="sub">Outra dúvida? Chame a gente no WhatsApp.</p>

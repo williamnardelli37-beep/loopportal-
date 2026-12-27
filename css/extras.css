@@ -222,4 +222,42 @@
 .chead h1 { margin-top: 18px; }
 .chead .cta { display: flex; flex-wrap: wrap; gap: 10px; }
 .nav nav a[href="#area-do-cliente"] { font-weight: 700; }
-@media (min-width: 861px) and (max-width: 1080px) { .nav nav { gap: 11px; } .nav nav a[href="#termos"] { display: none; } }
+@media (min-width: 861px) and (max-width: 1240px) { .nav nav a[href="#termos"] { display: none; } }
+@media (min-width: 861px) and (max-width: 1080px) { .nav nav { gap: 11px; } }
+@media (min-width: 861px) and (max-width: 960px) { .nav nav { gap: 9px; } .nav nav a[href="#duvidas"] { display: none; } }
+.nav nav a[hidden] { display: none; }
+
+/* Prova social: linha no topo da página e seção de avaliações em destaque, logo depois dos sites. */
+.hero .hero-prova { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 26px; max-width: none; margin-top: 22px; font-size: 16px; line-height: 1.4; }
+.hero-prova a, .hero-prova span { display: inline-flex; min-height: 32px; align-items: center; gap: 6px; }
+.hero-prova a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.hero-prova a[hidden] { display: none; }
+.hero-prova .av-estrelas { color: #f2a93b; font-size: 17px; letter-spacing: 1px; }
+body #avaliacoes { padding: 96px 0; background: #004b5b; color: #fff; }
+#avaliacoes .av { display: block; }
+.av-topo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 48px; margin-bottom: 36px; }
+#avaliacoes .av-topo h2 { margin: 0; color: #fff; text-align: left; }
+.av-sub { margin: 12px 0 0; color: #cfe3e2; font-size: 17px; }
+#avaliacoes .av-media { margin: 0; color: #cfe3e2; }
+#avaliacoes .av-media b { color: #fff; font-size: 64px; }
+#avaliacoes .av-media .av-estrelas, #avaliacoes .av-rapidas .av-estrelas { color: #f2a93b; font-size: 28px; }
+#avaliacoes .av-media .av-estrelas i, #avaliacoes .av-rapidas .av-estrelas i { color: #2f6d79; }
+#avaliacoes .av-rapidas { margin: -12px 0 24px; color: #cfe3e2; }
+#avaliacoes .av-rapidas .av-estrelas { font-size: 20px; }
+#av-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 18px; }
+#av-lista > * { display: flex; flex-direction: column; padding: 28px; border-radius: 20px; }
+#avaliacoes .av-item { border: 0; background: #fffaf0; color: #001219; }
+#avaliacoes .av-item .av-texto { margin: 14px 0 20px; font-size: 20px; line-height: 1.45; }
+#avaliacoes .av-item .av-quem { margin-top: auto; }
+.av-convite { align-items: flex-start; border: 1px solid #5f96a0; }
+.av-convite h3 { margin: 0; color: #fff; font-size: 24px; line-height: 1.2; letter-spacing: -.02em; }
+.av-convite p { margin: 10px 0 24px; color: #cfe3e2; font-size: 17px; line-height: 1.45; }
+.av-convite button { min-height: 48px; margin-top: auto; padding: 0 24px; border: 0; border-radius: 99px; background: #ee9b00; color: #001219; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.av-convite button:hover { background: #ffb224; }
+.av-convite button:focus-visible, #avaliacoes .av-mais:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#avaliacoes .av-mais { border-color: #fff; color: #fff; }
+#avaliacoes .av-form { max-width: 640px; margin: 28px auto 0; color: #001219; }
+#avaliacoes .av-form[hidden] { display: none; }
+@media (max-width: 600px) { body #avaliacoes { padding: 64px 0; } #av-lista > * { padding: 22px 20px; } #avaliacoes .av-item .av-texto { font-size: 18px; } }
+@media (min-width: 861px) { body .hero.home-hero .hero-prova { justify-content: flex-start; font-size: 17px; } }
+@media (max-width: 600px) { body.season-december:not(.season-normal, .season-ano-novo) .hero.ap.home-hero { padding-bottom: 440px; } }
