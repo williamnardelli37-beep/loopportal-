@@ -19,7 +19,7 @@
     termos: { page: "termos", title: "Termos de Uso | Loop Web" },
     privacidade: { page: "privacidade", title: "Política de Privacidade | Loop Web" }
   };
-  var DEFAULT_TITLE = "Loop Web | Edição de Dezembro — Especial de Natal";
+  var DEFAULT_TITLE = document.title;
   var PAGE_IDS = ["home", "ai", "cliente", "servidores", "entrar", "termos", "privacidade"];
   var refreshScrollEffects = null;
 
