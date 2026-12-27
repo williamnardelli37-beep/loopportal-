@@ -14,12 +14,13 @@
   var PAGE_ROUTES = {
     "sistema-ai": { page: "ai", title: "Genius 1.3 | Sistema com AI | Loop Web" },
     "area-do-cliente": { page: "cliente", title: "Área do cliente | Loop Web" },
+    servidores: { page: "servidores", title: "Servidores e integrações | Loop Web" },
     entrar: { page: "entrar", title: "Entrar | Loop Web" },
     termos: { page: "termos", title: "Termos de Uso | Loop Web" },
     privacidade: { page: "privacidade", title: "Política de Privacidade | Loop Web" }
   };
   var DEFAULT_TITLE = "Loop Web | Edição de Dezembro — Especial de Natal";
-  var PAGE_IDS = ["home", "ai", "cliente", "entrar", "termos", "privacidade"];
+  var PAGE_IDS = ["home", "ai", "cliente", "servidores", "entrar", "termos", "privacidade"];
   var refreshScrollEffects = null;
 
   function getWhatsAppMessage(anchor) {

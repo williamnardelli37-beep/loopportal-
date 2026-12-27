@@ -83,3 +83,61 @@
   .conta-item { flex-direction: column; align-items: stretch; }
 }
 @media (prefers-reduced-motion: reduce) { .dp-pedido.novo { animation: none; } .dl-espera { animation-duration: 2.4s; } }
+
+/* Página Servidores */
+#servidores h2 { margin: 0 0 30px; font-size: clamp(28px, 3.6vw, 42px); }
+#servidores h3 { margin: 0; font-size: 20px; line-height: 1.25; }
+#servidores section { padding: 76px 0; }
+.srv-topo { padding: 64px 0 70px; background: #001219; color: #fffaf0; }
+.srv-topo .back { color: #94d2bd; }
+.srv-topo h1 { max-width: 15ch; margin: 0 0 18px; color: #fff; font-size: clamp(38px, 6vw, 68px); font-weight: 650; line-height: 1.04; letter-spacing: -.045em; }
+.srv-topo p { max-width: 58ch; margin: 0; color: #c4d5d6; font-size: 19px; line-height: 1.5; }
+.srv-agora { display: flex; flex-wrap: wrap; gap: 12px 44px; margin: 36px 0 0; padding: 22px 0 0; border-top: 1px solid #1d3d47; list-style: none; }
+.srv-agora li { display: grid; grid-template-columns: 11px auto; gap: 0 12px; align-items: center; }
+.srv-agora i { width: 11px; height: 11px; border-radius: 50%; background: #6d8187; }
+.srv-agora .ok i { background: #4fc58a; }
+.srv-agora .fora i { background: #ee9b00; }
+.srv-agora span { color: #c4d5d6; font-size: 15px; }
+.srv-agora b { grid-column: 2; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.srv-caminho { background: #fffaf0; }
+.srv-caminho ol { display: grid; margin: 0; padding: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; }
+.srv-caminho li { position: relative; padding: 34px 26px 0 0; }
+.srv-caminho li::before { position: absolute; top: 6px; right: 0; left: 0; height: 3px; background: #0a9396; content: ""; }
+.srv-caminho li::after { position: absolute; top: 0; left: 0; width: 15px; height: 15px; border: 3px solid #fffaf0; border-radius: 50%; background: #005f73; box-sizing: content-box; margin: -3px 0 0 -3px; content: ""; }
+.srv-caminho li:last-child::before { right: auto; width: 0; }
+.srv-caminho li:last-child::after { background: #ee9b00; }
+.srv-caminho b { display: block; margin-bottom: 6px; color: #005f73; font-size: 15px; }
+.srv-caminho p, .srv-lista p, .srv-seguranca p { margin: 8px 0 0; color: #42545a; font-size: 16px; line-height: 1.5; }
+.srv-lista { background: #fff; }
+.srv-lista ul { margin: 0; padding: 0; border-top: 1px solid #d9d2c0; list-style: none; }
+.srv-lista li { display: grid; padding: 22px 0; border-bottom: 1px solid #d9d2c0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 6px 34px; }
+.srv-lista span { color: #42545a; font-size: 15px; }
+.srv-lista p { margin: 0; }
+.srv-projetos { background: #f5edd8; }
+.srv-rola { overflow-x: auto; }
+.srv-projetos table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 16px; }
+.srv-projetos th, .srv-projetos td { padding: 15px 18px 15px 0; border-bottom: 1px solid #cfc3a2; text-align: left; vertical-align: top; }
+.srv-projetos thead th { color: #42545a; font-size: 14px; font-weight: 600; }
+.srv-projetos a, .srv-seguranca p a { color: #005f73; text-decoration: underline; }
+.srv-seguranca { background: #fffaf0; }
+.srv-seguranca ul { display: grid; margin: 0; padding: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px; list-style: none; }
+.srv-seguranca .srv-fim { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 44px; }
+.srv-fim a.btn { text-decoration: none; }
+.srv-fim a.btn.buy, .srv-fim a.btn.ghost:hover { color: #fff; }
+.srv-seguranca .fine { max-width: 78ch; margin-top: 26px; font-size: 13px; }
+@media (max-width: 860px) {
+  #servidores section { padding: 56px 0; }
+  .srv-topo { padding: 34px 0 48px; }
+  .srv-caminho ol, .srv-seguranca ul { grid-template-columns: minmax(0, 1fr); }
+  .srv-caminho li { padding: 0 0 30px 34px; }
+  .srv-caminho li::before { top: 8px; bottom: -4px; left: 6px; right: auto; width: 3px; height: auto; }
+  .srv-caminho li:last-child::before { display: none; }
+  .srv-caminho li::after { top: 5px; }
+  .srv-lista li { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .srv-projetos table, .srv-projetos tbody, .srv-projetos tr, .srv-projetos td, .srv-projetos tbody th { display: block; min-width: 0; }
+  .srv-projetos thead { display: none; }
+  .srv-projetos tr { padding: 16px 0; border-bottom: 1px solid #cfc3a2; }
+  .srv-projetos td, .srv-projetos th { padding: 0 0 3px; border: 0; }
+}
