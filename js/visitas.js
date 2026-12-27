@@ -3,7 +3,7 @@
   "use strict";
   var SERVIDOR = window.loopServidor;
   var ESCOLHA = "loopweb-visitas", CODIGO = "loopweb-visitante";
-  var SECOES = { provas: "Sites prontos", servicos: "O que fazemos", pagamentos: "Mercado Pago", como: "Como funciona", preco: "Planos", duvidas: "Dúvidas", instagram: "Instagram", ai: "Sistema com AI", cliente: "Área do cliente" };
+  var SECOES = { provas: "Sites prontos", servicos: "O que fazemos", pagamentos: "Mercado Pago", como: "Como funciona", preco: "Planos", duvidas: "Dúvidas", avaliacoes: "Avaliações", instagram: "Instagram", ai: "Sistema com AI", cliente: "Área do cliente" };
 
   function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function gravar(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* sem armazenamento */ } }

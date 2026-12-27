@@ -130,6 +130,23 @@
 <p>Na Área do cliente você assina digitalmente, sem papel e sem sair do site.</p>
 <a class="btn buy" href="#area-do-cliente">Ir para a Área do cliente</a>
 </div></div></section>
+<section hidden="" id="avaliacoes"><div class="wrap av">
+<div class="av-lado"><h2>O que dizem da Loop Web</h2><div class="av-media" hidden="" id="av-media"></div><div id="av-lista"></div></div>
+<form class="av-form" id="avaliar" novalidate="">
+<h3>Avalie a Loop Web</h3>
+<p>Já fez ou está fazendo seu site com a gente? Conte como foi, com sinceridade.</p>
+<fieldset class="av-notas"><legend>Sua nota</legend><div>
+<label><input name="nota" type="radio" value="1"/><span aria-hidden="true">★</span><b>1 estrela, ruim</b></label><label><input name="nota" type="radio" value="2"/><span aria-hidden="true">★</span><b>2 estrelas, regular</b></label><label><input name="nota" type="radio" value="3"/><span aria-hidden="true">★</span><b>3 estrelas, bom</b></label><label><input name="nota" type="radio" value="4"/><span aria-hidden="true">★</span><b>4 estrelas, muito bom</b></label><label><input name="nota" type="radio" value="5"/><span aria-hidden="true">★</span><b>5 estrelas, excelente</b></label>
+</div><output id="av-nota">Toque nas estrelas</output></fieldset>
+<label>Seu nome<input autocomplete="name" maxlength="60" name="nome" type="text"/></label>
+<label>Sua empresa (opcional)<input autocomplete="organization" maxlength="80" name="empresa" type="text"/></label>
+<label>Sua avaliação<textarea maxlength="800" name="texto" rows="4"></textarea></label>
+<input aria-hidden="true" autocomplete="off" class="lwc-isca" name="site" tabindex="-1"/>
+<label class="av-aceite"><input name="aceite" type="checkbox"/><span>Aceito que meu nome, minha empresa e esta avaliação apareçam no site, conforme a <a href="#privacidade">Política de Privacidade</a>.</span></label>
+<p class="av-erro" id="av-erro" role="alert"></p>
+<button class="btn buy" type="submit">Enviar avaliação</button>
+</form>
+</div></section>
 <section class="alt" id="duvidas"><div class="wrap" style="max-width:820px">
 <h2>Perguntas frequentes</h2>
 <p class="sub">Outra dúvida? Chame a gente no WhatsApp.</p>
@@ -375,7 +392,7 @@
 <p class="upd">Última atualização: 27 de dezembro de 2026</p>
 <p>A Loop Web respeita a sua privacidade e trata dados pessoais conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018, a LGPD). Aqui explicamos quais dados usamos, por quê e quais são os seus direitos.</p>
 <h2>1. Quais dados coletamos</h2>
-<ul><li><b>Dados que você nos envia:</b> ao nos chamar no WhatsApp, recebemos seu número, seu nome, o nome da sua empresa, o ramo de atividade e o conteúdo da conversa, incluindo imagens e arquivos que você mandar.</li><li><b>Chat do site:</b> ao iniciar uma conversa, coletamos seu nome, seu telefone, seu e-mail (se você informar), o ramo da sua empresa, o plano de interesse, o botão do site que abriu o chat e as mensagens trocadas. Se você entrar com o Google, recebemos dele só o nome, o e-mail, a foto de perfil e um código da sua conta, para você retomar a conversa em qualquer aparelho. O login fica ativo por 90 dias ou até você sair. Nunca recebemos sua senha. Para evitar abusos, guardamos por até uma hora um código gerado a partir do seu endereço IP. Seu navegador guarda uma chave para você continuar a conversa depois.</li><li><b>Medição de visitas:</b> registramos as partes do site que você viu e por quanto tempo, os botões principais em que clicou, o tipo de aparelho e o site de onde veio. Se você aceitar no aviso, um código guardado no seu navegador nos permite reconhecer suas próximas visitas. Se você iniciar uma conversa no chat, a visita passa a ser ligada ao seu contato. Se recusar, nada disso é registrado. Apagamos os dados de visita depois de 90 dias.</li><li><b>Dados técnicos:</b> as imagens de prévia dos sites de clientes são solicitadas ao serviço mShots, da WordPress.com, que pode receber seu endereço IP e informações técnicas do navegador ao carregar essas imagens. As fontes de texto são fornecidas pelo próprio sistema do seu dispositivo.</li><li><b>Sua escolha sobre o aviso de privacidade:</b> guardamos no seu próprio navegador a informação de que você fechou o aviso, para não mostrá-lo de novo.</li></ul>
+<ul><li><b>Dados que você nos envia:</b> ao nos chamar no WhatsApp, recebemos seu número, seu nome, o nome da sua empresa, o ramo de atividade e o conteúdo da conversa, incluindo imagens e arquivos que você mandar.</li><li><b>Chat do site:</b> ao iniciar uma conversa, coletamos seu nome, seu telefone, seu e-mail (se você informar), o ramo da sua empresa, o plano de interesse, o botão do site que abriu o chat e as mensagens trocadas. Se você entrar com o Google, recebemos dele só o nome, o e-mail, a foto de perfil e um código da sua conta, para você retomar a conversa em qualquer aparelho. O login fica ativo por 90 dias ou até você sair. Nunca recebemos sua senha. Para evitar abusos, guardamos por até uma hora um código gerado a partir do seu endereço IP. Seu navegador guarda uma chave para você continuar a conversa depois.</li><li><b>Avaliações:</b> se você avaliar a Loop Web, recebemos seu nome, sua empresa (se informar), a nota e o texto. Lemos tudo antes de publicar, e só vai para o site com a sua autorização. Para corrigir ou tirar sua avaliação, é só pedir. Se você já conversou no chat neste aparelho, ligamos a avaliação à conversa para confirmar que é cliente.</li><li><b>Medição de visitas:</b> registramos as partes do site que você viu e por quanto tempo, os botões principais em que clicou, o tipo de aparelho e o site de onde veio. Se você aceitar no aviso, um código guardado no seu navegador nos permite reconhecer suas próximas visitas. Se você iniciar uma conversa no chat, a visita passa a ser ligada ao seu contato. Se recusar, nada disso é registrado. Apagamos os dados de visita depois de 90 dias.</li><li><b>Dados técnicos:</b> as imagens de prévia dos sites de clientes são solicitadas ao serviço mShots, da WordPress.com, que pode receber seu endereço IP e informações técnicas do navegador ao carregar essas imagens. As fontes de texto são fornecidas pelo próprio sistema do seu dispositivo.</li><li><b>Sua escolha sobre o aviso de privacidade:</b> guardamos no seu próprio navegador a informação de que você fechou o aviso, para não mostrá-lo de novo.</li></ul>
 <p>Esses dados não são usados para publicidade em outros sites nem vendidos. Para mudar sua escolha, <a data-visitas="mudar" href="#privacidade" style="text-decoration:underline">abra o aviso de novo</a>.</p>
 <h2>2. Para que usamos os dados</h2>
 <ul><li>Responder seu contato e enviar a prévia do seu site.</li><li>Entender quais planos e serviços interessam a quem visita o site.</li><li>Contratar, criar, manter e dar suporte ao seu site ou sistema.</li><li>Cobrar os valores combinados e cumprir obrigações legais.</li></ul>
@@ -401,7 +418,7 @@
 <div aria-label="Aviso de privacidade" class="ck" id="ck" role="region"><p>Medimos quais partes do site interessam a você, só para uso da Loop Web. Se aceitar, reconhecemos este navegador nas próximas visitas. <a href="#privacidade">Política de Privacidade</a>.</p><button class="lwc-nao" id="ckno" type="button">Recusar</button><button class="btn buy sm" id="ckok" type="button">Aceitar</button></div>
 <footer><div class="wrap">
 <div><div class="logo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/loop-web-logo-escuro.svg"/><img alt="Loop Web" height="38" src="assets/loop-web-logo.svg" width="160"/></picture></div>Sites e sistema de vendas para lojas.</div>
-<div><a href="#servicos">O que fazemos</a><a href="#como">Como funciona</a><a href="#preco">Planos</a></div>
+<div><a href="#servicos">O que fazemos</a><a href="#como">Como funciona</a><a href="#preco">Planos</a><a hidden="" href="#avaliacoes" id="av-link">Avaliações</a></div>
 <div><a href="#area-do-cliente">Área do cliente</a><a data-wa="" href="#">WhatsApp</a><a href="https://www.instagram.com/loopweb.sites/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="#sistema-ai">Sistema com AI</a><a href="#servidores">Servidores e integrações</a></div>
 <div class="copy">© 2027 Loop Web. Todos os direitos reservados.<a href="#termos">Termos de Uso</a><a href="#privacidade">Política de Privacidade</a></div>
 </div></footer>
@@ -412,5 +429,6 @@
 <script defer="" src="js/checkout-demo.js"></script>
 <script defer="" src="js/servidores.js"></script>
 <script defer="" src="js/instagram.js"></script>
+<script defer="" src="js/avaliacoes.js"></script>
 </body>
 </html>
