@@ -1,0 +1,256 @@
+/* Chat da Loop Web. O endereço do servidor é preenchido pelo publicador. */
+(function () {
+  "use strict";
+  var SERVIDOR = "https://loopweb-chat.williamnardelli37.workers.dev";
+  var GUARDA = "loopweb-chat";
+
+  var NECESSIDADES = [
+    { rotulo: "Mostrar minha empresa", plano: "Portfólio", preco: "R$ 50" },
+    { rotulo: "Vender pela internet", plano: "Vendas", preco: "R$ 120" },
+    { rotulo: "Organizar loja com equipe", plano: "Empresarial", preco: "R$ 300" },
+    { rotulo: "Ainda não sei", plano: "", preco: "" }
+  ];
+
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (local) SERVIDOR = "http://localhost:8787";
+
+  if (!SERVIDOR) return;
+  window.loopServidor = SERVIDOR;
+
+  var sessao = ler(), escolha = null, origem = "botão flutuante";
+  var ultimoId = 0, soquete = null, espera = 1000, pulso = null, religar = null, naoLidas = 0, vistos = {};
+
+  function ler() { try { return JSON.parse(localStorage.getItem(GUARDA)) || null; } catch (e) { return null; } }
+  function guardar(v) {
+    sessao = v;
+    try { if (v) localStorage.setItem(GUARDA, JSON.stringify(v)); else localStorage.removeItem(GUARDA); } catch (e) { /* vale só nesta visita */ }
+  }
+  function el(tag, props) {
+    var n = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) {
+      if (k === "texto") n.textContent = props[k];
+      else if (k in n && k !== "list") n[k] = props[k];
+      else n.setAttribute(k, props[k]);
+    });
+    for (var i = 2; i < arguments.length; i++) if (arguments[i]) n.appendChild(arguments[i]);
+    return n;
+  }
+  function credencial() { return sessao.id + "." + sessao.chave; }
+
+  function pedir(caminho, corpo) {
+    var opcoes = { headers: {} };
+    if (sessao) opcoes.headers.Authorization = "Bearer " + credencial();
+    if (corpo) { opcoes.method = "POST"; opcoes.headers["Content-Type"] = "application/json"; opcoes.body = JSON.stringify(corpo); }
+    return fetch(SERVIDOR + caminho, opcoes).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.ok) return d;
+        var e = new Error(d.erro || "Não deu certo agora."); e.status = r.status; throw e;
+      });
+    });
+  }
+
+  /* ---------- login com Google ---------- */
+  var conta = null, googleId = "", scriptGoogle = null, caixaGoogle = el("div", { className: "lwc-google", hidden: true });
+  function carregarGoogle() {
+    return scriptGoogle = scriptGoogle || new Promise(function (ok, falha) {
+      var s = el("script", { src: "https://accounts.google.com/gsi/client", async: true });
+      s.onload = ok; s.onerror = function () { scriptGoogle = null; falha(); };
+      document.head.appendChild(s);
+    });
+  }
+  function prepararGoogle() {
+    if (!googleId || conta || sessao) return;
+    Promise.all([pedir("/api/google/inicio", {}), carregarGoogle()]).then(function (r) {
+      google.accounts.id.initialize({ client_id: googleId, nonce: r[0].nonce, callback: entrou, ux_mode: "popup" });
+      caixaGoogle.replaceChildren(); caixaGoogle.hidden = false;
+      if (caixaGoogle.parentNode) caixaGoogle.parentNode.hidden = false;
+      google.accounts.id.renderButton(caixaGoogle, { theme: "outline", size: "large", text: "signin_with", shape: "pill", width: 300, locale: "pt-BR" });
+    }).catch(function () { caixaGoogle.hidden = true; });
+  }
+  function entrou(r) {
+    pedir("/api/google", { credencial: r.credential }).then(function (d) {
+      if (d.id) { abrirSessao(d); return; }
+      conta = d; caixaGoogle.hidden = true;
+      if (escolha) telaDados(); else telaEscolha();
+    }).catch(function (e) {
+      prepararGoogle();
+      var a = corpoChat.querySelector(".lwc-erro"); if (a) a.textContent = e.status ? e.message : "Sem conexão com o chat. Tente de novo.";
+    });
+  }
+  function abrirSessao(d) {
+    guardar({ id: d.id, chave: d.chave }); conta = null;
+    telaConversa(); receber(d.mensagens); mostrarPresenca(d.online); conectar();
+  }
+
+  /* ---------- estrutura ---------- */
+  var contador = el("b", { className: "lwc-n", hidden: true });
+  var abrir = el("button", { type: "button", className: "lwc-abrir", "aria-expanded": "false", "aria-controls": "lwc" }, el("span", { texto: "Fale com a gente" }), contador);
+  var estado = el("p", { className: "lwc-estado", texto: "Deixe sua mensagem" });
+  var fechar = el("button", { type: "button", className: "lwc-fechar", "aria-label": "Fechar chat", texto: "×" });
+  var corpoChat = el("div", { className: "lwc-corpo" });
+  var caixa = el("div", { id: "lwc", className: "lwc", role: "dialog", "aria-label": "Chat com a Loop Web", hidden: true },
+    el("div", { className: "lwc-topo" }, el("div", {}, el("strong", { texto: "Loop Web" }), estado), fechar), corpoChat);
+
+  function mostrarPresenca(online) {
+    estado.textContent = online ? "Equipe online agora" : "Deixe sua mensagem, respondemos assim que der";
+    estado.classList.toggle("on", !!online);
+  }
+  function atualizarContador() { contador.hidden = !naoLidas; contador.textContent = naoLidas; }
+
+  /* ---------- 1. o que a pessoa precisa ---------- */
+  function telaEscolha() {
+    corpoChat.replaceChildren();
+    var opcoes = el("div", { className: "lwc-opcoes" });
+    NECESSIDADES.forEach(function (n) {
+      var b = el("button", { type: "button", texto: n.rotulo });
+      b.addEventListener("click", function () { escolha = n; telaDados(); });
+      opcoes.appendChild(b);
+    });
+    corpoChat.appendChild(el("div", { className: "lwc-passo" },
+      el("h2", { texto: "O que você quer resolver?" }),
+      el("p", { texto: conta ? "Você entrou como " + conta.email + "." : "Você recebe uma prévia do site antes de pagar. Se não gostar, não paga nada." }), opcoes,
+      conta ? null : el("div", { className: "lwc-ja", hidden: caixaGoogle.hidden }, el("p", { texto: "Já conversou com a gente? Entre para continuar." }), caixaGoogle),
+      el("p", { className: "lwc-erro", role: "alert" })));
+    var primeiro = opcoes.querySelector("button"); if (!caixa.hidden) primeiro.focus();
+  }
+
+  /* ---------- 2. contato ---------- */
+  function campo(rotulo, props) { return el("label", {}, el("span", { texto: rotulo }), el(props.linhas ? "textarea" : "input", props)); }
+  function telaDados() {
+    corpoChat.replaceChildren();
+    var aviso = el("p", { className: "lwc-erro", role: "alert" });
+    var aceite = el("label", { className: "lwc-aceite" }, el("input", { type: "checkbox", name: "aceite", required: true }),
+      el("span", {}, document.createTextNode("Aceito que a Loop Web use estes dados para me responder. "), el("a", { href: "#privacidade", texto: "Política de Privacidade" })));
+    var enviar = el("button", { type: "submit", className: "lwc-enviar", texto: "Começar conversa" });
+    var voltar = el("button", { type: "button", className: "lwc-voltar", texto: "‹ Voltar" });
+    voltar.addEventListener("click", telaEscolha);
+    var form = el("form", { className: "lwc-passo", noValidate: true }, voltar,
+      el("h2", { texto: escolha.plano ? "O plano " + escolha.plano + " combina com isso" : "A gente ajuda você a escolher" }),
+      el("p", { texto: escolha.plano ? escolha.preco + " por mês, mais R$ 100 por ano de manutenção. A prévia é grátis." : "Conte um pouco do seu negócio. A prévia é grátis." }),
+      conta ? el("p", { className: "lwc-conta", texto: "Entrou como " + conta.email }) : el("div", { className: "lwc-ja", hidden: caixaGoogle.hidden }, caixaGoogle, el("p", { texto: "ou preencha seus dados" })),
+      campo("Seu nome", { name: "nome", autocomplete: "name", maxLength: 80, required: true, value: conta ? conta.nome : "" }),
+      campo(conta ? "Telefone com DDD (opcional)" : "Telefone com DDD", { name: "whatsapp", type: "tel", inputMode: "tel", autocomplete: "tel", maxLength: 20, placeholder: "(54) 99999-9999", required: !conta }),
+      campo("O que sua empresa faz?", { name: "negocio", maxLength: 160, placeholder: "Ex.: barbearia no centro" }),
+      campo("Quer contar mais? (opcional)", { name: "mensagem", linhas: true, rows: 2, maxLength: 2000 }),
+      el("input", { name: "site", className: "lwc-isca", tabIndex: -1, autocomplete: "off", "aria-hidden": "true" }),
+      aceite, aviso, enviar);
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var f = form.elements;
+      var falta = !f.nome.value.trim() ? [f.nome, "Escreva seu nome."]
+        : (!conta || f.whatsapp.value.trim()) && f.whatsapp.value.replace(/\D/g, "").length < 10 ? [f.whatsapp, "Confira o telefone com DDD."]
+        : !f.aceite.checked ? [f.aceite, "Marque a caixinha para a gente poder responder."] : null;
+      if (falta) { aviso.textContent = falta[1]; falta[0].focus(); return; }
+      var dados = { nome: f.nome.value, whatsapp: f.whatsapp.value, negocio: f.negocio.value, mensagem: f.mensagem.value, plano: escolha.plano, origem: origem, passe: conta ? conta.passe : "", visita: window.loopVisita || "", aceite: true, site: f.site.value };
+      enviar.disabled = true; aviso.textContent = "";
+      pedir("/api/conversas", dados).then(function (d) {
+        abrirSessao(d);
+      }).catch(function (e) {
+        enviar.disabled = false;
+        if (e.status === 401) { conta = null; telaDados(); prepararGoogle(); corpoChat.querySelector(".lwc-erro").textContent = e.message; return; }
+        aviso.textContent = e.status ? e.message : "Sem conexão com o chat. O que você escreveu continua aqui, tente de novo.";
+      });
+    });
+    corpoChat.appendChild(form);
+    form.elements.nome.focus();
+  }
+
+  /* ---------- 3. conversa ---------- */
+  var lista = null;
+  function telaConversa() {
+    lista = el("div", { className: "lwc-lista", role: "log", "aria-live": "polite" });
+    vistos = {}; ultimoId = 0;
+    var aviso = el("p", { className: "lwc-erro", role: "alert" });
+    var texto = el("textarea", { rows: 1, maxLength: 2000, placeholder: "Escreva sua mensagem", "aria-label": "Sua mensagem" });
+    var botao = el("button", { type: "submit", className: "lwc-enviar", texto: "Enviar" });
+    var form = el("form", { className: "lwc-escrever" }, texto, botao);
+    texto.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+    });
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var t = texto.value.trim(); if (!t || botao.disabled) return;
+      botao.disabled = true; aviso.textContent = "";
+      pedir("/api/mensagens", { texto: t }).then(function (d) { texto.value = ""; receber([d.msg]); })
+        .catch(function (e) { if (e.status === 401) return encerrada(); aviso.textContent = e.status ? e.message : "Sem conexão. Sua mensagem continua aqui, tente de novo."; })
+        .then(function () { botao.disabled = false; texto.focus(); });
+    });
+    var sair = el("button", { type: "button", className: "lwc-sair", texto: "Sair desta conversa neste aparelho" });
+    sair.addEventListener("click", function () { pedir("/api/sair", {}).then(encerrada, function (e) { if (e.status === 401) encerrada(); else aviso.textContent = "Sem conexão. Você ainda não saiu, tente de novo."; }); });
+    corpoChat.replaceChildren(lista, aviso, form, sair);
+  }
+  function encerrada() { desligar(); guardar(null); naoLidas = 0; atualizarContador(); escolha = null; telaEscolha(); prepararGoogle(); }
+
+  function receber(mensagens) {
+    if (!lista) return;
+    mensagens.forEach(function (m) {
+      if (vistos[m.id]) return;
+      vistos[m.id] = 1; ultimoId = Math.max(ultimoId, m.id);
+      var hora = new Date(m.criado).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      var quem = m.autor === "cliente" ? "" : m.autor === "auto" ? "Resposta automática, " : "Loop Web, ";
+      lista.appendChild(el("div", { className: "lwc-m " + (m.autor === "cliente" ? "eu" : "eles") }, el("p", { texto: m.texto }), el("small", { texto: quem + hora })));
+      if (m.autor === "equipe" && caixa.hidden && m.id > (sessao.lida || 0)) { naoLidas++; atualizarContador(); }
+    });
+    if (!caixa.hidden) marcarLida();
+    lista.scrollTop = lista.scrollHeight;
+  }
+  function marcarLida() { naoLidas = 0; atualizarContador(); if (sessao && sessao.lida !== ultimoId) { sessao.lida = ultimoId; guardar(sessao); } }
+
+  function sincronizar() {
+    return pedir("/api/mensagens?desde=" + ultimoId).then(function (d) { receber(d.mensagens); mostrarPresenca(d.online); });
+  }
+  function desligar() {
+    clearInterval(pulso); clearTimeout(religar);
+    if (soquete) { soquete.onclose = null; soquete.close(); soquete = null; }
+  }
+  function conectar() {
+    desligar();
+    if (!sessao) return;
+    var s = soquete = new WebSocket(SERVIDOR.replace(/^http/, "ws") + "/api/ao-vivo", ["loopweb", credencial()]);
+    s.onopen = function () {
+      espera = 1000; sincronizar().catch(function () {});
+      pulso = setInterval(function () { if (s.readyState === 1) s.send("ping"); }, 30000);
+    };
+    s.onmessage = function (e) {
+      if (e.data === "pong") return;
+      var d = JSON.parse(e.data);
+      if (d.t === "msg") receber([d.msg]);
+      if (d.t === "presenca") mostrarPresenca(d.online);
+    };
+    s.onclose = function (e) {
+      clearInterval(pulso);
+      if (e.code === 4004) return encerrada();
+      religar = setTimeout(function () {
+        sincronizar().then(conectar, function (er) { if (er.status === 401) encerrada(); else conectar(); });
+      }, espera);
+      espera = Math.min(espera * 2, 60000);
+    };
+  }
+
+  /* ---------- abrir e fechar ---------- */
+  function alternar(aberto) {
+    if (aberto) document.dispatchEvent(new CustomEvent("loop:chat"));
+    caixa.hidden = !aberto;
+    abrir.setAttribute("aria-expanded", String(aberto));
+    document.body.classList.toggle("lwc-aberto", aberto);
+    if (!aberto) { abrir.focus(); return; }
+    if (sessao) { marcarLida(); lista.scrollTop = lista.scrollHeight; caixa.querySelector("textarea").focus(); }
+    else {
+      if (!corpoChat.firstChild) telaEscolha(); else corpoChat.querySelector("button, input").focus();
+      pedir("/api/estado").then(function (d) { mostrarPresenca(d.online); if (googleId !== d.google) { googleId = d.google; prepararGoogle(); } }).catch(function () {});
+    }
+  }
+  abrir.addEventListener("click", function () { if (caixa.hidden) origem = "botão flutuante"; alternar(caixa.hidden); });
+  fechar.addEventListener("click", function () { alternar(false); });
+  caixa.addEventListener("keydown", function (e) { if (e.key === "Escape") alternar(false); });
+  caixa.addEventListener("click", function (e) { if (e.target.closest('a[href="#privacidade"]')) alternar(false); });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("[data-chat]"); if (!a) return;
+    e.preventDefault(); origem = a.dataset.chat || "página"; alternar(true);
+  });
+
+  document.body.append(caixa, abrir);
+  document.body.classList.add("lwc-pronto");
+  if (sessao) { telaConversa(); conectar(); } else { sessao = null; }
+})();
