@@ -163,10 +163,12 @@
           <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"></circle></svg>
           <span>Acompanhar @loopweb.sites</span><b aria-hidden="true">↗</b>
         </a>
+        <a class="instagram-direto" href="https://ig.me/m/loopweb.sites" target="_blank" rel="noopener noreferrer">Mandar mensagem no Instagram</a>
         <p class="instagram-handle">@loopweb.sites <span>·</span> Perfil oficial</p>
       </div>
       <div class="instagram-showcase" aria-label="O que você encontra no Instagram da Loop Web">
         <div class="instagram-showcase-top"><span>POR DENTRO DA LOOP</span><span class="instagram-showcase-live"><i></i> NO INSTAGRAM</span></div>
+        <div class="instagram-feed" id="instagram-feed" hidden=""></div>
         <div class="instagram-cards">
           <article class="instagram-card instagram-card-projects">
             <div class="instagram-card-meta"><span>01 / PORTFÓLIO</span><span class="instagram-card-mark">↗</span></div>
@@ -184,6 +186,7 @@
             <div class="instagram-card-copy"><span>NOVIDADES</span><strong>Fique por dentro do que vem aí.</strong></div>
           </article>
         </div>
+        <button class="instagram-ver" id="instagram-ver" type="button">Ver as publicações aqui</button>
         <div class="instagram-showcase-bottom"><span>PROJETOS · PROCESSO · NOVIDADES</span><span>ACOMPANHE DE PERTO ↗</span></div>
       </div>
     </div>
@@ -264,6 +267,7 @@
 <li><div><h3>Firebase</h3><span>Login com Google</span></div><p>Confirma quem é a pessoa sem criar mais uma senha. A senha do Google nunca passa por nós.</p></li>
 <li><div><h3>GitHub</h3><span>Histórico do código</span></div><p>Guarda cada versão do site. Se algo sair errado, dá para voltar para a anterior.</p></li>
 <li><div><h3>Mercado Pago</h3><span>Pagamentos da sua loja</span></div><p>Pix, cartão e boleto nos planos Vendas e Empresarial. O dinheiro cai na sua conta, não na nossa.</p></li>
+<li><div><h3>Instagram</h3><span>Publicações no site</span></div><p>Mostra os posts do nosso perfil dentro da página. Quando publicamos algo novo, aparece aqui sem mexer no site.</p></li>
 <li><div><h3>LOOP AUTH</h3><span>Contratos</span></div><p>Você lê e assina o contrato online, na Área do cliente.</p></li>
 </ul>
 </div></section>
@@ -396,7 +400,7 @@
 <h2>3. Bases legais</h2>
 <p>Tratamos seus dados para realizar procedimentos preliminares e a execução do contrato que você pediu, para cumprir obrigações legais, com o seu consentimento quando necessário e, em alguns casos, por legítimo interesse, como melhorar o atendimento e manter o site seguro.</p>
 <h2>4. Com quem compartilhamos</h2>
-<p>Não vendemos seus dados. Eles podem passar por empresas que fazem parte do serviço: WhatsApp (Meta), para as conversas; Cloudflare, que hospeda o chat do site e guarda essas conversas, inclusive em servidores fora do Brasil; Resend, que envia ao seu e-mail as respostas da nossa equipe; Mercado Pago, quando você contrata pagamentos; Google, para o login opcional (feito com o Firebase, que guarda seu nome, e-mail e foto de perfil) e para o link do seu site; e serviços de hospedagem. Também podemos compartilhar dados quando a lei ou uma autoridade exigir.</p>
+<p>Não vendemos seus dados. Eles podem passar por empresas que fazem parte do serviço: WhatsApp (Meta), para as conversas; Instagram (Meta), que recebe dados técnicos do seu navegador, como o endereço IP, e pode usar cookies próprios quando as publicações são exibidas aqui, o que só acontece se você aceitar o aviso de privacidade ou tocar em “Ver as publicações aqui”; Cloudflare, que hospeda o chat do site e guarda essas conversas, inclusive em servidores fora do Brasil; Resend, que envia ao seu e-mail as respostas da nossa equipe; Mercado Pago, quando você contrata pagamentos; Google, para o login opcional (feito com o Firebase, que guarda seu nome, e-mail e foto de perfil) e para o link do seu site; e serviços de hospedagem. Também podemos compartilhar dados quando a lei ou uma autoridade exigir.</p>
 <h2>5. Dados dos clientes da sua loja</h2>
 <p>Se você contratar os planos Vendas ou Empresarial, os dados dos compradores da sua loja são de responsabilidade de você, que decide como usá-los. A Loop Web trata esses dados apenas para prestar o serviço e seguindo suas instruções.</p>
 <h2>6. Cookies</h2>
@@ -416,7 +420,7 @@
 <footer><div class="wrap">
 <div><div class="logo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/loop-web-logo-escuro.svg"/><img alt="Loop Web" height="38" src="assets/loop-web-logo.svg" width="160"/></picture></div>Sites e sistema de vendas para lojas.</div>
 <div><a href="#servicos">O que fazemos</a><a href="#como">Como funciona</a><a href="#preco">Planos</a></div>
-<div><a href="#area-do-cliente">Área do cliente</a><a data-wa="" href="#">WhatsApp</a><a href="#sistema-ai">Sistema com AI</a><a href="#servidores">Servidores e integrações</a></div>
+<div><a href="#area-do-cliente">Área do cliente</a><a data-wa="" href="#">WhatsApp</a><a href="https://www.instagram.com/loopweb.sites/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="#sistema-ai">Sistema com AI</a><a href="#servidores">Servidores e integrações</a></div>
 <div class="copy">© 2027 Loop Web. Todos os direitos reservados.<a href="#termos">Termos de Uso</a><a href="#privacidade">Política de Privacidade</a></div>
 </div></footer>
 <a class="wa" data-wa="" href="#">Fale conosco no WhatsApp</a>
@@ -425,5 +429,6 @@
 <script defer="" src="js/visitas.js"></script>
 <script defer="" src="js/checkout-demo.js"></script>
 <script defer="" src="js/servidores.js"></script>
+<script defer="" src="js/instagram.js"></script>
 </body>
 </html>

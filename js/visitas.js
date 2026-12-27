@@ -74,7 +74,7 @@
     else if (a.matches("[data-wa]")) clicou("Pediu prévia");
     else if (a.matches("[data-live]") || (a.closest("#provas") && a.href)) clicou("Viu site de cliente");
     else if (/apps\.apple\.com/.test(a.href)) clicou("App do Sebo");
-    else if (/instagram\.com/.test(a.href)) clicou("Instagram");
+    else if (/instagram\.com|ig\.me/.test(a.href)) clicou("Instagram");
   }, true);
   document.addEventListener("visibilitychange", function () { if (document.hidden) enviar(); });
   addEventListener("pagehide", enviar);

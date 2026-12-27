@@ -141,3 +141,13 @@
   .srv-projetos tr { padding: 16px 0; border-bottom: 1px solid #cfc3a2; }
   .srv-projetos td, .srv-projetos th { padding: 0 0 3px; border: 0; }
 }
+
+/* Instagram: publicações reais no lugar dos cartões */
+.instagram-cards[hidden], .instagram-feed[hidden], .instagram-ver[hidden] { display: none; }
+.instagram-feed { container-type: inline-size; overflow: hidden; border-radius: 18px; background: #fff; }
+.instagram-feed iframe { display: block; width: 100%; height: calc(157px + 66.7cqw); border: 0; opacity: 0; transition: opacity .35s; }
+.instagram-feed.carregado iframe { opacity: 1; }
+.instagram-ver { align-self: center; min-height: 46px; margin-top: 16px; padding: 0 22px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.instagram-ver:hover { background: rgba(255, 255, 255, .12); }
+.instagram-direto { margin-top: 14px; color: #fff; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .instagram-feed iframe { transition: none; } }
