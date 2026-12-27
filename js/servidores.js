@@ -1,19 +1,2 @@
-/* Página Servidores: testa na hora se o site e o servidor do chat estão respondendo. */
-(function () {
-  "use strict";
-  function testar(nome, endereco) {
-    var item = document.querySelector('[data-teste="' + nome + '"]'); if (!item || !endereco) return;
-    var inicio = performance.now(), texto = item.querySelector("b");
-    item.className = ""; texto.textContent = "Testando…";
-    fetch(endereco, { cache: "no-store" }).then(function (r) {
-      if (!r.ok) throw new Error();
-      item.className = "ok"; texto.textContent = "No ar, respondeu em " + Math.round(performance.now() - inicio) + " ms";
-    }).catch(function () { item.className = "fora"; texto.textContent = "Não respondeu agora"; });
-  }
-  function abrir() {
-    if (location.hash !== "#servidores") return;
-    testar("site", "/assets/loop-web-icone.svg");
-    testar("chat", window.loopServidor && window.loopServidor + "/api/estado");
-  }
-  addEventListener("hashchange", abrir); abrir();
-})();
+/*! © Loop Web. Todos os direitos reservados. loopweb.company */
+(function(){"use strict";function o(a,r){var e=document.querySelector('[data-teste="'+a+'"]');if(!(!e||!r)){var s=performance.now(),t=e.querySelector("b");e.className="",t.textContent="Testando…",fetch(r,{cache:"no-store"}).then(function(i){if(!i.ok)throw new Error;e.className="ok",t.textContent="No ar, respondeu em "+Math.round(performance.now()-s)+" ms"}).catch(function(){e.className="fora",t.textContent="Não respondeu agora"})}}function n(){location.hash==="#servidores"&&(o("site","/assets/loop-web-icone.svg"),o("chat",window.loopServidor&&window.loopServidor+"/api/estado"))}addEventListener("hashchange",n),n()})();
