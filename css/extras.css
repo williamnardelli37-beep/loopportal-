@@ -261,3 +261,8 @@ body #avaliacoes { padding: 96px 0; background: #004b5b; color: #fff; }
 @media (max-width: 600px) { body #avaliacoes { padding: 64px 0; } #av-lista > * { padding: 22px 20px; } #avaliacoes .av-item .av-texto { font-size: 18px; } }
 @media (min-width: 861px) { body .hero.home-hero .hero-prova { justify-content: flex-start; font-size: 17px; } }
 @media (max-width: 600px) { body.season-december:not(.season-normal, .season-ano-novo) .hero.ap.home-hero { padding-bottom: 440px; } }
+
+/* Aviso dos sistemas fechados, abaixo dos sites abertos */
+.fechados { max-width: 720px; margin: 44px auto 0; padding: 0 20px; text-align: center; }
+.fechados h3 { margin: 0 0 10px; font-size: clamp(24px, 3vw, 32px); line-height: 1.15; letter-spacing: -.03em; }
+.fechados p { margin: 0; color: #4a5b60; font-size: 18px; line-height: 1.5; text-wrap: pretty; }
