@@ -15,3 +15,10 @@
 .formas .v{margin:8px 0;font-size:clamp(28px,3.6vw,40px);font-weight:750}
 .formas p{margin:0 0 16px}
 @media(max-width:760px){.dor-grid,.formas{grid-template-columns:minmax(0,1fr)}}
+html body .hero.ap.home-hero h1,html body.season-december .hero.ap.home-hero h1{font-size:clamp(30px,4vw,54px);line-height:1.1;letter-spacing:-.035em}
+@media(min-width:601px){html body.season-december .hero.ap.home-hero{min-height:clamp(520px,calc(100vh - 56px),720px);padding-top:48px;padding-bottom:48px}
+html body.season-december .hero.ap.home-hero .holiday-tree{bottom:0;width:auto;height:min(94%,660px);max-width:40vw;max-height:none}}
+@media(max-width:600px){html body.season-december:not(.season-normal,.season-ano-novo) .hero.ap.home-hero{min-height:0;padding:20px 20px 210px}
+html body.season-december .hero.ap.home-hero h1{font-size:clamp(26px,7vw,32px);margin-bottom:10px}
+html body.season-december .hero.ap.home-hero>p{margin:8px auto 10px;font-size:15px}
+html body.season-december .hero.ap.home-hero .holiday-tree{width:auto;height:200px;max-height:none}}
