@@ -1,0 +1,17 @@
+.dor{padding:90px 24px;background:#001219;color:#fffaf0;text-align:center}
+.dor h2,.anuncio h2{margin:0 auto 36px;max-width:760px;font-size:clamp(30px,4.6vw,52px);line-height:1.1}
+.dor-grid,.formas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;text-align:left}
+.dor-grid>div{display:flex;flex-direction:column;padding:28px;border:1px solid #ffffff1f;border-radius:22px;background:#ffffff0d}
+.dor h3{margin:0 0 10px;font-size:23px;color:#ffb547}
+.dor p{margin:0 0 18px;color:#c4d5d6}
+.dor strong{margin-top:auto}
+.anuncio{padding:90px 24px;background:#001219;color:#fffaf0;border-top:1px solid #ffffff1a}
+.anuncio{text-align:center}
+.anuncio h2{margin:0 0 16px}
+.anuncio p{margin:0 0 26px;font-size:20px;color:#c4d5d6}
+.formas{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:32px;text-align:center}
+.formas>div{padding:30px 24px;border:1px solid var(--line);border-radius:22px;background:#fff;color:#1d1d1f}
+.formas h3{margin:0;font-size:22px}
+.formas .v{margin:8px 0;font-size:clamp(28px,3.6vw,40px);font-weight:750}
+.formas p{margin:0 0 16px}
+@media(max-width:760px){.dor-grid,.formas{grid-template-columns:minmax(0,1fr)}}
